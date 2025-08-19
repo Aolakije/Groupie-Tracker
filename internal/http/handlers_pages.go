@@ -2,39 +2,41 @@ package server
 
 import (
 	"net/http"
+
+	"groupie-tracker/internal/render"
 )
 
-func Home(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) Home(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return
 	}
-	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write([]byte("Home OK")) // will render template later
+	_ = h.d.Renderer.Render(w, "home", render.PageData{
+		Title: "Home",
+	})
 }
 
-func ArtistsPage(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) ArtistsPage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write([]byte("Artists OK"))
+	_, _ = w.Write([]byte("Artists OK")) // will template later
 }
 
-func ArtistDetailPage(w http.ResponseWriter, r *http.Request) {
-	// NOTE: path format /artist/{id}; we’ll parse the id later.
+func (h *handlers) ArtistDetailPage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write([]byte("Artist Detail OK"))
+	_, _ = w.Write([]byte("Artist Detail OK")) // will template later
 }
 
-func DatesPage(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) DatesPage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte("Dates OK"))
 }
 
-func LocationsPage(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) LocationsPage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte("Locations OK"))
 }
 
-func RelationPage(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) RelationPage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte("Relation OK"))
 }
