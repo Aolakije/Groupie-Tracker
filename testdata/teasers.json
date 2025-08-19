@@ -1,0 +1,366 @@
+[
+  {
+    "id": 1,
+    "name": "Queen",
+    "genres": ["rock", "glam rock", "hard rock"],
+    "top_songs": ["Bohemian Rhapsody", "We Will Rock You", "Don't Stop Me Now"],
+    "teaser": "British rock icons with stadium-sized anthems."
+  },
+  {
+    "id": 2,
+    "name": "SOJA",
+    "genres": ["reggae", "roots reggae"],
+    "top_songs": ["You and Me", "I Don't Wanna Wait", "Not Done Yet"],
+    "teaser": "US reggae outfit blending roots with social themes."
+  },
+  {
+    "id": 3,
+    "name": "Pink Floyd",
+    "genres": ["progressive rock", "psychedelic rock", "art rock"],
+    "top_songs": ["Wish You Were Here", "Comfortably Numb", "Another Brick in the Wall"],
+    "teaser": "Pioneers of progressive psychedelia and concept albums."
+  },
+  {
+    "id": 4,
+    "name": "Scorpions",
+    "genres": ["hard rock", "heavy metal"],
+    "top_songs": ["Wind of Change", "Rock You Like a Hurricane", "Still Loving You"],
+    "teaser": "German hard rockers known for power ballads."
+  },
+  {
+    "id": 5,
+    "name": "XXXTentacion",
+    "genres": ["hip hop", "emo rap", "trap"],
+    "top_songs": ["SAD!", "Jocelyn Flores", "Moonlight"],
+    "teaser": "Genre-blending rapper with emotive, lo-fi aesthetics."
+  },
+  {
+    "id": 6,
+    "name": "Mac Miller",
+    "genres": ["hip hop", "alternative hip hop"],
+    "top_songs": ["Self Care", "Good News", "Dang!"],
+    "teaser": "Introspective rapper-producer with jazz-inflected beats."
+  },
+  {
+    "id": 7,
+    "name": "Joyner Lucas",
+    "genres": ["hip hop", "conscious rap"],
+    "top_songs": ["I'm Not Racist", "ISIS", "Devil's Work"],
+    "teaser": "Narrative-driven rapper known for sharp storytelling."
+  },
+  {
+    "id": 8,
+    "name": "Kendrick Lamar",
+    "genres": ["hip hop", "conscious hip hop", "west coast hip hop"],
+    "top_songs": ["HUMBLE.", "Alright", "DNA."],
+    "teaser": "Pulitzer-winning rapper redefining West Coast hip hop."
+  },
+  {
+    "id": 9,
+    "name": "ACDC",
+    "genres": ["hard rock", "blues rock"],
+    "top_songs": ["Back in Black", "Thunderstruck", "Highway to Hell"],
+    "teaser": "High-voltage hard rock built for arenas."
+  },
+  {
+    "id": 10,
+    "name": "Pearl Jam",
+    "genres": ["alternative rock", "grunge"],
+    "top_songs": ["Alive", "Even Flow", "Jeremy"],
+    "teaser": "Seattle legends of the grunge era."
+  },
+  {
+    "id": 11,
+    "name": "Katy Perry",
+    "genres": ["pop", "dance-pop"],
+    "top_songs": ["Firework", "Teenage Dream", "Roar"],
+    "teaser": "Pop powerhouse with chart-dominating hooks."
+  },
+  {
+    "id": 12,
+    "name": "Rihanna",
+    "genres": ["pop", "R&B", "dancehall"],
+    "top_songs": ["Umbrella", "Diamonds", "We Found Love"],
+    "teaser": "Barbadian superstar fusing pop, R&B and dancehall."
+  },
+  {
+    "id": 13,
+    "name": "Genesis",
+    "genres": ["progressive rock", "pop rock"],
+    "top_songs": ["Invisible Touch", "Land of Confusion", "I Can't Dance"],
+    "teaser": "From prog innovators to polished pop architects."
+  },
+  {
+    "id": 14,
+    "name": "Phil Collins",
+    "genres": ["pop rock", "soft rock"],
+    "top_songs": ["In the Air Tonight", "Against All Odds (Take a Look at Me Now)", "Another Day in Paradise"],
+    "teaser": "Drummer-turned-frontman with timeless pop ballads."
+  },
+  {
+    "id": 15,
+    "name": "Led Zeppelin",
+    "genres": ["hard rock", "blues rock"],
+    "top_songs": ["Stairway to Heaven", "Whole Lotta Love", "Kashmir"],
+    "teaser": "Heavy blues turned into hard rock myth."
+  },
+  {
+    "id": 16,
+    "name": "The Jimi Hendrix Experience",
+    "genres": ["psychedelic rock", "blues rock"],
+    "top_songs": ["Purple Haze", "All Along the Watchtower", "Hey Joe"],
+    "teaser": "Boundary-pushing guitar virtuosity."
+  },
+  {
+    "id": 17,
+    "name": "Bee Gees",
+    "genres": ["disco", "pop"],
+    "top_songs": ["Stayin' Alive", "How Deep Is Your Love", "Night Fever"],
+    "teaser": "Falsetto-led pop and the sound of disco."
+  },
+  {
+    "id": 18,
+    "name": "Deep Purple",
+    "genres": ["hard rock", "heavy metal"],
+    "top_songs": ["Smoke on the Water", "Highway Star", "Perfect Strangers"],
+    "teaser": "Proto-metal titans with virtuosic riffs."
+  },
+  {
+    "id": 19,
+    "name": "Aerosmith",
+    "genres": ["hard rock", "blues rock", "glam rock"],
+    "top_songs": ["Dream On", "I Don't Want to Miss a Thing", "Crazy"],
+    "teaser": "Boston bad boys mixing blues and glam."
+  },
+  {
+    "id": 20,
+    "name": "Dire Straits",
+    "genres": ["rock", "roots rock"],
+    "top_songs": ["Sultans of Swing", "Money for Nothing", "Brothers in Arms"],
+    "teaser": "Laid-back guitar craft and crisp storytelling."
+  },
+  {
+    "id": 21,
+    "name": "Mamonas Assassinas",
+    "genres": ["comedy rock", "brazilian rock"],
+    "top_songs": ["Pelados em Santos", "Robocop Gay", "Vira-Vira"],
+    "teaser": "Brazilian comedy rock phenomenon of the 90s."
+  },
+  {
+    "id": 22,
+    "name": "Thirty Seconds to Mars",
+    "genres": ["alternative rock", "arena rock"],
+    "top_songs": ["The Kill", "Kings and Queens", "Closer to the Edge"],
+    "teaser": "Cinematic alternative rock with grand choruses."
+  },
+  {
+    "id": 23,
+    "name": "Imagine Dragons",
+    "genres": ["alternative rock", "pop rock"],
+    "top_songs": ["Radioactive", "Believer", "Demons"],
+    "teaser": "Anthemic alt-pop built for arenas."
+  },
+  {
+    "id": 24,
+    "name": "Juice Wrld",
+    "genres": ["hip hop", "emo rap"],
+    "top_songs": ["Lucid Dreams", "All Girls Are the Same", "Robbery"],
+    "teaser": "Melodic emo-rap with confessional themes."
+  },
+  {
+    "id": 25,
+    "name": "Logic",
+    "genres": ["hip hop", "conscious rap"],
+    "top_songs": ["1-800-273-8255", "Homicide", "Under Pressure"],
+    "teaser": "Technical lyricist with mainstream crossover hits."
+  },
+  {
+    "id": 26,
+    "name": "Alec Benjamin",
+    "genres": ["pop", "singer-songwriter"],
+    "top_songs": ["Let Me Down Slowly", "If We Have Each Other", "Water Fountain"],
+    "teaser": "Narrative pop with delicate vocals."
+  },
+  {
+    "id": 27,
+    "name": "Bobby McFerrins",
+    "genres": ["vocal jazz", "a cappella"],
+    "top_songs": ["Don't Worry, Be Happy", "Drive", "Thinkin' About Your Body"],
+    "teaser": "A cappella virtuoso and vocal innovator."
+  },
+  {
+    "id": 28,
+    "name": "R3HAB",
+    "genres": ["EDM", "house", "progressive house"],
+    "top_songs": ["All Around The World (La La La)", "Lullaby", "Trouble"],
+    "teaser": "Festival-sized EDM and pop crossovers."
+  },
+  {
+    "id": 29,
+    "name": "Post Malone",
+    "genres": ["hip hop", "pop rap"],
+    "top_songs": ["Rockstar", "Circles", "Sunflower"],
+    "teaser": "Melody-first blend of hip hop and pop."
+  },
+  {
+    "id": 30,
+    "name": "Travis Scott",
+    "genres": ["hip hop", "trap"],
+    "top_songs": ["SICKO MODE", "goosebumps", "HIGHEST IN THE ROOM"],
+    "teaser": "Atmospheric trap with arena energy."
+  },
+  {
+    "id": 31,
+    "name": "J. Cole",
+    "genres": ["hip hop", "conscious hip hop"],
+    "top_songs": ["No Role Modelz", "MIDDLE CHILD", "Power Trip"],
+    "teaser": "Thoughtful bars and soulful production."
+  },
+  {
+    "id": 32,
+    "name": "Nickelback",
+    "genres": ["post-grunge", "alternative rock"],
+    "top_songs": ["How You Remind Me", "Photograph", "Far Away"],
+    "teaser": "Post-grunge hooks and radio rock."
+  },
+  {
+    "id": 33,
+    "name": "Mobb Deep",
+    "genres": ["hip hop", "east coast hip hop", "hardcore hip hop"],
+    "top_songs": ["Shook Ones, Pt. II", "Survival of the Fittest", "Quiet Storm"],
+    "teaser": "Queensbridge hardcore with grim realism."
+  },
+  {
+    "id": 34,
+    "name": "Guns N' Roses",
+    "genres": ["hard rock", "glam metal"],
+    "top_songs": ["Sweet Child o' Mine", "Welcome to the Jungle", "November Rain"],
+    "teaser": "Sunset Strip swagger and epic ballads."
+  },
+  {
+    "id": 35,
+    "name": "NWA",
+    "genres": ["hip hop", "gangsta rap", "west coast hip hop"],
+    "top_songs": ["Straight Outta Compton", "Express Yourself", "Gangsta Gangsta"],
+    "teaser": "Pioneers of West Coast gangsta rap."
+  },
+  {
+    "id": 36,
+    "name": "U2",
+    "genres": ["rock", "alternative rock"],
+    "top_songs": ["With or Without You", "One", "Beautiful Day"],
+    "teaser": "Arena rock anthems with spiritual undertones."
+  },
+  {
+    "id": 37,
+    "name": "Arctic Monkeys",
+    "genres": ["indie rock", "garage rock"],
+    "top_songs": ["Do I Wanna Know?", "R U Mine?", "I Bet You Look Good on the Dancefloor"],
+    "teaser": "Indie rock wit and nocturnal grooves."
+  },
+  {
+    "id": 38,
+    "name": "Fall Out Boy",
+    "genres": ["pop punk", "emo pop", "alternative rock"],
+    "top_songs": ["Sugar, We're Goin Down", "Thnks fr th Mmrs", "Centuries"],
+    "teaser": "Pop-punk turned stadium pop."
+  },
+  {
+    "id": 39,
+    "name": "Gorillaz",
+    "genres": ["alternative", "trip hop", "electronic"],
+    "top_songs": ["Feel Good Inc.", "Clint Eastwood", "DARE"],
+    "teaser": "Virtual band blending hip hop, dub and electronica."
+  },
+  {
+    "id": 40,
+    "name": "Eagles",
+    "genres": ["rock", "country rock", "soft rock"],
+    "top_songs": ["Hotel California", "Take It Easy", "Desperado"],
+    "teaser": "Country-tinged Californian soft rock."
+  },
+  {
+    "id": 41,
+    "name": "Linkin Park",
+    "genres": ["nu metal", "alternative rock", "rap rock"],
+    "top_songs": ["In the End", "Numb", "What I've Done"],
+    "teaser": "Nu metal meets synth-driven alt rock."
+  },
+  {
+    "id": 42,
+    "name": "Red Hot Chili Peppers",
+    "genres": ["alternative rock", "funk rock"],
+    "top_songs": ["Under the Bridge", "Californication", "Scar Tissue"],
+    "teaser": "Funk-fuelled alternative rock."
+  },
+  {
+    "id": 43,
+    "name": "Eminem",
+    "genres": ["hip hop", "rap"],
+    "top_songs": ["Lose Yourself", "Stan", "The Real Slim Shady"],
+    "teaser": "Relentless wordplay and cultural impact."
+  },
+  {
+    "id": 44,
+    "name": "Green Day",
+    "genres": ["punk rock", "pop punk"],
+    "top_songs": ["Basket Case", "American Idiot", "Boulevard of Broken Dreams"],
+    "teaser": "Hooky punk with political bite."
+  },
+  {
+    "id": 45,
+    "name": "Metallica",
+    "genres": ["heavy metal", "thrash metal"],
+    "top_songs": ["Enter Sandman", "Nothing Else Matters", "Master of Puppets"],
+    "teaser": "Thrash metal giants turned global heavyweights."
+  },
+  {
+    "id": 46,
+    "name": "Coldplay",
+    "genres": ["alternative rock", "pop rock"],
+    "top_songs": ["Yellow", "Fix You", "Viva la Vida"],
+    "teaser": "Melodic alt-rock with widescreen sentiment."
+  },
+  {
+    "id": 47,
+    "name": "Maroon 5",
+    "genres": ["pop rock", "funk pop"],
+    "top_songs": ["She Will Be Loved", "Sugar", "Moves Like Jagger"],
+    "teaser": "Pop-rock polish and radio-ready choruses."
+  },
+  {
+    "id": 48,
+    "name": "Twenty One Pilots",
+    "genres": ["alternative", "electropop", "hip hop"],
+    "top_songs": ["Stressed Out", "Ride", "Heathens"],
+    "teaser": "Genre-fluid duo with candid lyrics."
+  },
+  {
+    "id": 49,
+    "name": "The Rolling Stones",
+    "genres": ["rock", "blues rock"],
+    "top_songs": ["(I Can't Get No) Satisfaction", "Paint It, Black", "Gimme Shelter"],
+    "teaser": "Enduring rock & roll swagger."
+  },
+  {
+    "id": 50,
+    "name": "Muse",
+    "genres": ["alternative rock", "progressive rock", "space rock"],
+    "top_songs": ["Uprising", "Starlight", "Supermassive Black Hole"],
+    "teaser": "Bombastic alt rock with sci-fi flair."
+  },
+  {
+    "id": 51,
+    "name": "Foo Fighters",
+    "genres": ["alternative rock", "post-grunge"],
+    "top_songs": ["Everlong", "The Pretender", "Best of You"],
+    "teaser": "Anthemic post-grunge built for live stages."
+  },
+  {
+    "id": 52,
+    "name": "The Chainsmokers",
+    "genres": ["EDM", "electropop"],
+    "top_songs": ["Closer", "Don't Let Me Down", "Something Just Like This"],
+    "teaser": "EDM-pop duo with viral hooks."
+  }
+]
