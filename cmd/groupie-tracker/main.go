@@ -11,6 +11,7 @@ import (
 
 	server "groupie-tracker/internal/http"
 	"groupie-tracker/internal/platform"
+	"groupie-tracker/internal/render"
 )
 
 func main() {
@@ -24,18 +25,25 @@ func main() {
 	// 2) Outbound HTTP client with timeout
 	client := platform.NewHTTPClient(cfg.HTTPTimeout)
 
-	// 3) Router (all routes registered as stubs for now)
+	// 3) parse templates once at startup (fail fast if broken)
+	rndr, err := render.New("templates")
+	if err != nil {
+		log.Fatalf("template parse error: %v", err)
+	}
+
+	// 4) Router (all routes registered as stubs for now)
 	mux := server.NewRouter(server.Deps{
-		Client: client,
+		Client:   client,
+		Renderer: rndr,
 	})
 
-	// 4) Static files
+	// 5) Static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
-	// 5) Middlewares (recover → logging → mux)
+	// 6) Middlewares (recover → logging → mux)
 	handler := server.Recover(server.Logging(mux))
 
-	// 6) HTTP server + graceful shutdown
+	// 7) HTTP server + graceful shutdown
 	srv := &http.Server{
 		Addr:              cfg.Addr(),
 		Handler:           handler,

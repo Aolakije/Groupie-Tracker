@@ -1,0 +1,32 @@
+{{ define "layout" -}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Title }}</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container">
+      <a href="/">Home</a>
+      <a href="/artists">Artists</a>
+      <a href="/dates">Dates</a>
+      <a href="/locations">Locations</a>
+      <a href="/relation">Relation</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {{ template "content" . }}
+  </main>
+
+  <footer class="site-footer container">
+    <small>Groupie Tracker • Demo</small>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
+{{- end }}

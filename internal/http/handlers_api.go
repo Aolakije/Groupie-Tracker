@@ -5,31 +5,31 @@ import (
 	"net/http"
 )
 
-func APIFeaturedArtists(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) APIFeaturedArtists(w http.ResponseWriter, r *http.Request) {
 	writeOK(w)
 }
 
-func APIArtists(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) APIArtists(w http.ResponseWriter, r *http.Request) {
 	writeOK(w)
 }
 
-func APIArtistByID(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) APIArtistByID(w http.ResponseWriter, r *http.Request) {
 	writeOK(w)
 }
 
-func APIDatesExplore(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) APIDatesExplore(w http.ResponseWriter, r *http.Request) {
 	writeOK(w)
 }
 
-func APILocationsExplore(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) APILocationsExplore(w http.ResponseWriter, r *http.Request) {
 	writeOK(w)
 }
 
-func APILookupArtistsByDate(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) APILookupArtistsByDate(w http.ResponseWriter, r *http.Request) {
 	writeOK(w)
 }
 
-func APILookupArtistsByLocation(w http.ResponseWriter, r *http.Request) {
+func (h *handlers) APILookupArtistsByLocation(w http.ResponseWriter, r *http.Request) {
 	writeOK(w)
 }
 
