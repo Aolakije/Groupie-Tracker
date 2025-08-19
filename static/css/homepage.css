@@ -5,7 +5,7 @@
 }
 @font-face {
   font-family: 'Anurati';
-  src: url('../Fonts/Anurati.otf') format('opentype'); /* adjust path */
+  src: url('../Fonts/Anurati.otf') format('opentype'); 
 }
 body {
     font-family: 'Anurati', sans-serif;
@@ -19,17 +19,15 @@ body {
     overflow: hidden;
 }
 
-/* Heading */
 h1 {
-    font-size: 7rem;
+    font-size: 8rem;
     color: #d6ed17;
     text-align: center;
-    margin-bottom: 30px; /* space below heading for button */
 }
 
 h1 span {
     font-size: 4rem;
-    color: #000e1b; /* emerald-500 */
+    color: #000e1b;
 }
 
 .custom-btn {
@@ -39,7 +37,7 @@ h1 span {
   align-items: center;
   gap: 0.5rem;
   margin: 0 auto;
-  padding: 10px 20px; /* your padding */
+  padding: 10px 10px; /* your padding */
   font-size: 1.2rem;  /* your font size */
   color: #d6ed17;     /* your text color */
   background-color: #000e1b; /* your background */
@@ -52,12 +50,10 @@ h1 span {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Hover text color change */
 .custom-btn:hover {
-  color: #000e1b;/* slightly lighter navy on hover */
+  color: #000e1b;
 }
 
-/* Fancy emerald hover animation */
 .custom-btn::before {
   content: "";
   position: absolute;
@@ -66,7 +62,7 @@ h1 span {
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  background-color: #d6ed17; /* emerald-500 */
+  background-color: #d6ed17; 
   z-index: -1;
   transition: all 0.7s ease;
 }
@@ -76,7 +72,6 @@ h1 span {
   transform: scale(1.5);
 }
 
-/* --- SVG Icon --- */
 .custom-icon {
   width: 2rem;
   height: 2rem;
@@ -85,13 +80,14 @@ h1 span {
   border-radius: 50%;
   background: transparent;
   transform: rotate(45deg);
-  fill: #d6ed17; /* match text color */
+  fill: #d6ed17;
   transition: all 0.3s ease;
 }
 
 .custom-btn:hover .custom-icon {
   transform: rotate(90deg);
-  background: #d6ed17; /* invert colors on hover */
+  background: #d6ed17; 
   border: none;
   fill: #000e1b;
+  border: 1px solid #374151;
 }
