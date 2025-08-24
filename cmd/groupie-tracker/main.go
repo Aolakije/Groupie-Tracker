@@ -31,19 +31,24 @@ func main() {
 		log.Fatalf("template parse error: %v", err)
 	}
 
-	// 4) Router (all routes registered as stubs for now)
+	// 4) create and pass cache
+	cache := platform.NewCache(cfg.CacheTTL > 0)
+
+	// 5) Router (all routes registered as stubs for now)
 	mux := server.NewRouter(server.Deps{
 		Client:   client,
 		Renderer: rndr,
+		Cache:    cache,
+		CacheTTL: cfg.CacheTTL,
 	})
 
-	// 5) Static files
+	// 6) Static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
-	// 6) Middlewares (recover → logging → mux)
+	// 7) Middlewares (recover → logging → mux)
 	handler := server.Recover(server.Logging(mux))
 
-	// 7) HTTP server + graceful shutdown
+	// 8) HTTP server + graceful shutdown
 	srv := &http.Server{
 		Addr:              cfg.Addr(),
 		Handler:           handler,
