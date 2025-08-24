@@ -8,6 +8,7 @@ import (
 	"groupie-tracker/internal/fetch"
 	"groupie-tracker/internal/service"
 	"net/http"
+	"net/url"
 	"sort"
 	"strconv"
 	"strings"
@@ -227,12 +228,285 @@ func (h *handlers) APIArtistByID(w http.ResponseWriter, r *http.Request) {
 	writeError(w, http.StatusNotFound, "NOT_FOUND", "artist not found")
 }
 
+// GET /api/v1/dates/explore
+// Query:
+//
+//	from,to (YYYY-MM-DD)  OR  year (YYYY) [, month (MM)]
+//	group = year | month | day   (default: month)
 func (h *handlers) APIDatesExplore(w http.ResponseWriter, r *http.Request) {
-	writeOK(w)
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+
+	grp := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("group")))
+	if grp == "" {
+		grp = "month"
+	}
+	if grp != "year" && grp != "month" && grp != "day" {
+		writeError(w, http.StatusBadRequest, "BAD_REQUEST", "group must be year|month|day")
+		return
+	}
+
+	from, to, okRange, err := parseDateRangeFromQuery(r.URL.Query())
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "BAD_REQUEST", err.Error())
+		return
+	}
+
+	// Load all artists (cached)
+	artistsAny, err := h.d.Cache.GetOrLoad(ctx, "artists:list", h.d.CacheTTL, func(ctx context.Context) (any, error) {
+		return fetch.GetArtists(ctx, h.d.Client)
+	})
+	if err != nil {
+		writeError(w, http.StatusBadGateway, "UPSTREAM_BAD_RESPONSE", err.Error())
+		return
+	}
+	artists := artistsAny.([]domain.Artist)
+
+	// Build buckets: bucketKey -> set(artistID)
+	type artistMini struct {
+		ID    int    `json:"id"`
+		Name  string `json:"name"`
+		Image string `json:"image"`
+	}
+	artistsByID := make(map[int]artistMini, len(artists))
+	for _, a := range artists {
+		artistsByID[a.ID] = artistMini{ID: a.ID, Name: a.Name, Image: a.Image}
+	}
+
+	bucketArtists := make(map[string]map[int]struct{})
+	// Also track raw counts of events (artist-date pairs) per bucket
+	bucketCounts := make(map[string]int)
+
+	for _, a := range artists {
+		// Load dates for artist (cached)
+		key := fmt.Sprintf("artist:%d:dates", a.ID)
+		dAny, err := h.d.Cache.GetOrLoad(ctx, key, h.d.CacheTTL, func(ctx context.Context) (any, error) {
+			return fetch.GetArtistDates(ctx, h.d.Client, a.ID)
+		})
+		if err != nil {
+			// Skip this artist on error; stale-on-error may still serve a value
+			continue
+		}
+		d := dAny.(domain.ArtistDates)
+
+		for _, raw := range d.Dates {
+			iso, err := service.NormalizeDate(raw) // "YYYY-MM-DD"
+			if err != nil {
+				// tolerate odd inputs: try best-effort fallback
+				iso = strings.TrimSpace(strings.TrimPrefix(raw, "*"))
+				if len(iso) != 10 {
+					continue
+				}
+			}
+			if okRange {
+				if iso < from || iso > to {
+					continue
+				}
+			}
+			// Determine bucket key
+			var key string
+			switch grp {
+			case "year":
+				key = iso[:4] // YYYY
+			case "month":
+				key = iso[:7] // YYYY-MM
+			case "day":
+				key = iso // YYYY-MM-DD
+			}
+			if _, ok := bucketArtists[key]; !ok {
+				bucketArtists[key] = make(map[int]struct{}, 1)
+			}
+			if _, ok := bucketArtists[key][a.ID]; !ok {
+				bucketArtists[key][a.ID] = struct{}{}
+			}
+			bucketCounts[key]++
+		}
+	}
+
+	// Sort bucket keys ascending
+	keys := make([]string, 0, len(bucketArtists))
+	for k := range bucketArtists {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	type bucket struct {
+		Key         string       `json:"key"`
+		Label       string       `json:"label"`
+		CountEvents int          `json:"count_events"`
+		Artists     []artistMini `json:"artists"`
+	}
+	out := make([]bucket, 0, len(keys))
+
+	for _, k := range keys {
+		set := bucketArtists[k]
+		alist := make([]artistMini, 0, len(set))
+		for id := range set {
+			alist = append(alist, artistsByID[id])
+		}
+		// Sort artists A→Z
+		sort.Slice(alist, func(i, j int) bool { return strings.ToLower(alist[i].Name) < strings.ToLower(alist[j].Name) })
+
+		out = append(out, bucket{
+			Key:         k,
+			Label:       bucketLabel(k, grp),
+			CountEvents: bucketCounts[k],
+			Artists:     alist,
+		})
+	}
+
+	resp := map[string]any{
+		"filters": map[string]any{
+			"from":  from,
+			"to":    to,
+			"group": grp,
+		},
+		"buckets":    out,
+		"updated_at": time.Now().UTC().Format(time.RFC3339),
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
+// GET /api/v1/locations/explore
+// Query:
+//
+//	group = country | city  (default: country)
+//	country = <slug> (optional filter)
+//	city    = <slug> (optional filter)
 func (h *handlers) APILocationsExplore(w http.ResponseWriter, r *http.Request) {
-	writeOK(w)
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+
+	group := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("group")))
+	if group == "" {
+		group = "country"
+	}
+	if group != "country" && group != "city" {
+		writeError(w, http.StatusBadRequest, "BAD_REQUEST", "group must be country|city")
+		return
+	}
+	filterCountry := strings.TrimSpace(r.URL.Query().Get("country"))
+	filterCity := strings.TrimSpace(r.URL.Query().Get("city"))
+
+	// Load all artists
+	artistsAny, err := h.d.Cache.GetOrLoad(ctx, "artists:list", h.d.CacheTTL, func(ctx context.Context) (any, error) {
+		return fetch.GetArtists(ctx, h.d.Client)
+	})
+	if err != nil {
+		writeError(w, http.StatusBadGateway, "UPSTREAM_BAD_RESPONSE", err.Error())
+		return
+	}
+	artists := artistsAny.([]domain.Artist)
+
+	type artistMini struct {
+		ID    int    `json:"id"`
+		Name  string `json:"name"`
+		Image string `json:"image"`
+	}
+
+	artistsByID := make(map[int]artistMini, len(artists))
+	for _, a := range artists {
+		artistsByID[a.ID] = artistMini{ID: a.ID, Name: a.Name, Image: a.Image}
+	}
+
+	// buckets
+	type bucket struct {
+		Key         string       `json:"key"`
+		Label       string       `json:"label"`
+		CitiesCount int          `json:"cities_count,omitempty"`
+		Artists     []artistMini `json:"artists"`
+	}
+
+	// bucketKey -> set(artistID)
+	bucketArtists := make(map[string]map[int]struct{})
+	// For "country" group, also track unique cities per country
+	countryCitySet := make(map[string]map[string]struct{})
+
+	for _, a := range artists {
+		// relation for each artist
+		key := fmt.Sprintf("artist:%d:relation", a.ID)
+		relAny, err := h.d.Cache.GetOrLoad(ctx, key, h.d.CacheTTL, func(ctx context.Context) (any, error) {
+			return fetch.GetArtistRelation(ctx, h.d.Client, a.ID)
+		})
+		if err != nil || relAny == nil {
+			continue
+		}
+		rel := relAny.(domain.ArtistRelation)
+
+		for slug := range rel.DatesLocations {
+			// city slug looks like "los_angeles-usa"
+			parts := strings.Split(slug, "-")
+			if len(parts) < 2 {
+				continue
+			}
+			countrySlug := parts[len(parts)-1]
+
+			if group == "city" {
+				if filterCity != "" && slug != filterCity {
+					continue
+				}
+				if _, ok := bucketArtists[slug]; !ok {
+					bucketArtists[slug] = make(map[int]struct{})
+				}
+				bucketArtists[slug][a.ID] = struct{}{}
+			} else { // country
+				if filterCountry != "" && countrySlug != filterCountry {
+					continue
+				}
+				if _, ok := bucketArtists[countrySlug]; !ok {
+					bucketArtists[countrySlug] = make(map[int]struct{})
+				}
+				bucketArtists[countrySlug][a.ID] = struct{}{}
+
+				// track cities per country
+				if _, ok := countryCitySet[countrySlug]; !ok {
+					countryCitySet[countrySlug] = make(map[string]struct{})
+				}
+				countryCitySet[countrySlug][slug] = struct{}{}
+			}
+		}
+	}
+
+	// sort buckets by label
+	keys := make([]string, 0, len(bucketArtists))
+	for k := range bucketArtists {
+		keys = append(keys, k)
+	}
+
+	// build result
+	out := make([]bucket, 0, len(keys))
+	for _, k := range keys {
+		set := bucketArtists[k]
+		alist := make([]artistMini, 0, len(set))
+		for id := range set {
+			alist = append(alist, artistsByID[id])
+		}
+		sort.Slice(alist, func(i, j int) bool { return strings.ToLower(alist[i].Name) < strings.ToLower(alist[j].Name) })
+
+		var label string
+		if group == "city" {
+			label = service.LocationLabel(k) // city slug -> "City, COUNTRY"
+		} else {
+			label = service.CountryLabel(k) // "usa" -> "USA", "new_zealand" -> "New Zealand"
+		}
+
+		b := bucket{
+			Key:     k,
+			Label:   label,
+			Artists: alist,
+		}
+		if group == "country" {
+			b.CitiesCount = len(countryCitySet[k])
+		}
+		out = append(out, b)
+	}
+
+	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Label) < strings.ToLower(out[j].Label) })
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"buckets":    out,
+		"updated_at": time.Now().UTC().Format(time.RFC3339),
+	})
 }
 
 func (h *handlers) APILookupArtistsByDate(w http.ResponseWriter, r *http.Request) {
@@ -241,6 +515,50 @@ func (h *handlers) APILookupArtistsByDate(w http.ResponseWriter, r *http.Request
 
 func (h *handlers) APILookupArtistsByLocation(w http.ResponseWriter, r *http.Request) {
 	writeOK(w)
+}
+
+// GET /api/v1/artists/{id}/insights
+func (h *handlers) APIArtistInsights(w http.ResponseWriter, r *http.Request) {
+	id, ok := extractArtistID(r.URL.Path)
+	if !ok {
+		writeError(w, http.StatusNotFound, "NOT_FOUND", "artist id missing")
+		return
+	}
+	// ensure engine exists
+	if h.d.Insights == nil {
+		writeError(w, http.StatusServiceUnavailable, "UNAVAILABLE", "insights engine not available")
+		return
+	}
+
+	// Context for this request (8s)
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+
+	reqID := fmt.Sprintf("%d-%d", id, time.Now().UnixNano())
+	respCh := make(chan service.Result, 1)
+
+	job := service.Job{
+		ReqID:    reqID,
+		ArtistID: id,
+		Ctx:      ctx,
+		Resp:     respCh,
+	}
+
+	if ok := h.d.Insights.Submit(job); !ok {
+		writeError(w, http.StatusServiceUnavailable, "QUEUE_FULL", "too many concurrent insight requests")
+		return
+	}
+
+	select {
+	case res := <-respCh:
+		if res.Err != nil {
+			writeError(w, http.StatusBadGateway, "INSIGHTS_ERROR", res.Err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, res.Data)
+	case <-ctx.Done():
+		writeError(w, http.StatusGatewayTimeout, "TIMEOUT", "insights computation timed out")
+	}
 }
 
 // GET /api/v1/artists/{id}/relation
@@ -373,4 +691,61 @@ func extractArtistID(path string) (int, bool) {
 		return 0, false
 	}
 	return id, true
+}
+
+// --- helpers for /api/v1/dates/explore ---
+
+func parseDateRangeFromQuery(q url.Values) (from, to string, ok bool, err error) {
+	// from/to take precedence
+	f := strings.TrimSpace(q.Get("from"))
+	t := strings.TrimSpace(q.Get("to"))
+	if f != "" || t != "" {
+		if f == "" || t == "" {
+			return "", "", false, fmt.Errorf("both from and to must be provided")
+		}
+		if len(f) != 10 || len(t) != 10 {
+			return "", "", false, fmt.Errorf("from/to must be YYYY-MM-DD")
+		}
+		return f, t, true, nil
+	}
+	// year/month alternative
+	yearS := strings.TrimSpace(q.Get("year"))
+	if yearS == "" {
+		return "", "", false, nil // no filtering
+	}
+	year, err := strconv.Atoi(yearS)
+	if err != nil || year < 1900 || year > 2100 {
+		return "", "", false, fmt.Errorf("invalid year")
+	}
+	monthS := strings.TrimSpace(q.Get("month"))
+	if monthS == "" {
+		return fmt.Sprintf("%04d-01-01", year), fmt.Sprintf("%04d-12-31", year), true, nil
+	}
+	month, err := strconv.Atoi(monthS)
+	if err != nil || month < 1 || month > 12 {
+		return "", "", false, fmt.Errorf("invalid month")
+	}
+	first := time.Date(year, time.Month(month), 1, 0, 0, 0, 0, time.UTC)
+	last := first.AddDate(0, 1, -1)
+	return first.Format("2006-01-02"), last.Format("2006-01-02"), true, nil
+}
+
+func bucketLabel(key, grp string) string {
+	switch grp {
+	case "year":
+		return key // "YYYY"
+	case "month":
+		// key "YYYY-MM"
+		if t, err := time.Parse("2006-01", key); err == nil {
+			return t.Format("January 2006")
+		}
+		return key
+	case "day":
+		if t, err := time.Parse("2006-01-02", key); err == nil {
+			return t.Format("2 January 2006")
+		}
+		return key
+	default:
+		return key
+	}
 }

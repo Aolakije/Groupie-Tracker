@@ -26,18 +26,20 @@ func LocationLabel(slug string) string {
 	parts := strings.Split(slug, "-")
 	if len(parts) < 2 {
 		// best effort: title-case underscores
-		return toTitle(strings.ReplaceAll(slug, "_", " "))
+		return TitleCase(strings.ReplaceAll(slug, "_", " "))
 	}
 	countrySlug := parts[len(parts)-1]
 	citySlug := strings.Join(parts[:len(parts)-1], "-")
 
-	city := toTitle(strings.ReplaceAll(citySlug, "_", " "))
-	country := countryLabel(countrySlug)
+	city := TitleCase(strings.ReplaceAll(citySlug, "_", " "))
+	country := CountryLabel(countrySlug)
 
 	return city + ", " + country
 }
 
-func countryLabel(slug string) string {
+// CountryLabel converts country slugs to readable names.
+// Examples: "usa" -> "USA", "uk" -> "UK", "new_zealand" -> "New Zealand", "brasil" -> "Brazil".
+func CountryLabel(slug string) string {
 	s := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(slug), "_", " "))
 
 	// Special cases & overrides
@@ -49,10 +51,10 @@ func countryLabel(slug string) string {
 	}
 
 	// Title-case by default
-	return toTitle(s)
+	return TitleCase(s)
 }
 
-func toTitle(s string) string {
+func TitleCase(s string) string {
 	words := strings.Fields(s)
 	for i, w := range words {
 		if len(w) == 0 {

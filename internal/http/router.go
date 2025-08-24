@@ -7,6 +7,7 @@ import (
 
 	"groupie-tracker/internal/platform"
 	"groupie-tracker/internal/render"
+	"groupie-tracker/internal/service"
 )
 
 // Deps wires external dependencies into the router
@@ -15,6 +16,7 @@ type Deps struct {
 	Renderer *render.Renderer
 	Cache    *platform.Cache
 	CacheTTL time.Duration
+	Insights *service.InsightsEngine
 }
 
 type handlers struct {
@@ -52,15 +54,20 @@ func NewRouter(d Deps) *http.ServeMux {
 
 // Simple dynamic dispatcher for /api/v1/artists/*
 func (h *handlers) APIArtistRouter(w http.ResponseWriter, r *http.Request) {
-	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/") // api v1 artists {id} [relation]
+	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/") // ["api","v1","artists","{id}","relation"|"insights"?]
 	if len(parts) < 4 {
 		writeError(w, http.StatusNotFound, "NOT_FOUND", "artist path missing id")
 		return
 	}
-	// Relation subresource?
-	if len(parts) >= 5 && parts[4] == "relation" {
-		h.APIArtistRelationByID(w, r)
-		return
+	if len(parts) >= 5 {
+		switch parts[4] {
+		case "relation":
+			h.APIArtistRelationByID(w, r)
+			return
+		case "insights":
+			h.APIArtistInsights(w, r)
+			return
+		}
 	}
 	h.APIArtistByID(w, r)
 }
