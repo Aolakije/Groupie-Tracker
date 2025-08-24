@@ -1,0 +1,10 @@
+{{ define "artist_detail" -}}
+  {{ template "layout" . }}
+{{- end }}
+{{ define "content" -}}
+  <h1>{{ .Title }}</h1>
+  <p>Artist ID: <strong>{{ index .Data "id" }}</strong></p>
+  <p>Client may call <code>/api/v1/artists/{{ index .Data "id" }}</code> and
+     <code>/api/v1/artists/{{ index .Data "id" }}/insights</code>.</p>
+  <button id="compute-insights" data-endpoint="/api/v1/artists/{{ index .Data "id" }}/insights">Compute insights</button>
+{{- end }}

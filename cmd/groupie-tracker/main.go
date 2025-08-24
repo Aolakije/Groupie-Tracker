@@ -52,7 +52,7 @@ func main() {
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	// 8) Middlewares (recover → logging → mux)
-	handler := server.Recover(server.Logging(mux))
+	handler := server.RecoverWithRenderer(rndr)(server.Logging(mux))
 
 	// 9) HTTP server + graceful shutdown
 	srv := &http.Server{
