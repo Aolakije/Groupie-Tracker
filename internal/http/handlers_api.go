@@ -509,12 +509,173 @@ func (h *handlers) APILocationsExplore(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// GET /api/v1/lookup/artists-by-date?date=YYYY-MM-DD
 func (h *handlers) APILookupArtistsByDate(w http.ResponseWriter, r *http.Request) {
-	writeOK(w)
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+
+	date := strings.TrimSpace(r.URL.Query().Get("date"))
+	if date == "" {
+		writeError(w, http.StatusBadRequest, "BAD_REQUEST", "date is required (YYYY-MM-DD)")
+		return
+	}
+	if _, err := time.Parse("2006-01-02", date); err != nil {
+		writeError(w, http.StatusBadRequest, "BAD_REQUEST", "date must be YYYY-MM-DD")
+		return
+	}
+
+	// Load base artists (cached)
+	artistsAny, err := h.d.Cache.GetOrLoad(ctx, "artists:list", h.d.CacheTTL, func(ctx context.Context) (any, error) {
+		return fetch.GetArtists(ctx, h.d.Client)
+	})
+	if err != nil {
+		writeError(w, http.StatusBadGateway, "UPSTREAM_BAD_RESPONSE", err.Error())
+		return
+	}
+	artists := artistsAny.([]domain.Artist)
+
+	type artistMini struct {
+		ID    int    `json:"id"`
+		Name  string `json:"name"`
+		Image string `json:"image"`
+	}
+
+	// Scan per-artist relation (preferred), fallback to dates
+	out := make([]artistMini, 0, 16)
+	for _, a := range artists {
+		// relation
+		keyRel := fmt.Sprintf("artist:%d:relation", a.ID)
+		relAny, relErr := h.d.Cache.GetOrLoad(ctx, keyRel, h.d.CacheTTL, func(ctx context.Context) (any, error) {
+			return fetch.GetArtistRelation(ctx, h.d.Client, a.ID)
+		})
+		found := false
+		if relErr == nil && relAny != nil {
+			rel := relAny.(domain.ArtistRelation)
+		outer:
+			for _, raws := range rel.DatesLocations {
+				for _, raw := range raws {
+					if iso, err := service.NormalizeDate(raw); err == nil && iso == date {
+						found = true
+						break outer
+					}
+				}
+			}
+		}
+		if !found {
+			// fallback to plain dates if relation was empty/unavailable
+			keyDates := fmt.Sprintf("artist:%d:dates", a.ID)
+			dAny, dErr := h.d.Cache.GetOrLoad(ctx, keyDates, h.d.CacheTTL, func(ctx context.Context) (any, error) {
+				return fetch.GetArtistDates(ctx, h.d.Client, a.ID)
+			})
+			if dErr == nil && dAny != nil {
+				d := dAny.(domain.ArtistDates)
+				for _, raw := range d.Dates {
+					if iso, err := service.NormalizeDate(raw); err == nil && iso == date {
+						found = true
+						break
+					}
+				}
+			}
+		}
+		if found {
+			out = append(out, artistMini{ID: a.ID, Name: a.Name, Image: a.Image})
+		}
+	}
+
+	// Sort A→Z
+	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"date":       date,
+		"count":      len(out),
+		"items":      out,
+		"updated_at": time.Now().UTC().Format(time.RFC3339),
+	})
 }
 
+// GET /api/v1/lookup/artists-by-location?city=slug | country=slug
 func (h *handlers) APILookupArtistsByLocation(w http.ResponseWriter, r *http.Request) {
-	writeOK(w)
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+
+	city := strings.TrimSpace(r.URL.Query().Get("city"))
+	country := strings.TrimSpace(r.URL.Query().Get("country"))
+	if (city == "" && country == "") || (city != "" && country != "") {
+		writeError(w, http.StatusBadRequest, "BAD_REQUEST", "provide exactly one of: city or country")
+		return
+	}
+	city = strings.ToLower(city)
+	country = strings.ToLower(country)
+
+	// Load base artists (cached)
+	artistsAny, err := h.d.Cache.GetOrLoad(ctx, "artists:list", h.d.CacheTTL, func(ctx context.Context) (any, error) {
+		return fetch.GetArtists(ctx, h.d.Client)
+	})
+	if err != nil {
+		writeError(w, http.StatusBadGateway, "UPSTREAM_BAD_RESPONSE", err.Error())
+		return
+	}
+	artists := artistsAny.([]domain.Artist)
+
+	type artistMini struct {
+		ID    int    `json:"id"`
+		Name  string `json:"name"`
+		Image string `json:"image"`
+	}
+
+	out := make([]artistMini, 0, 32)
+	for _, a := range artists {
+		keyRel := fmt.Sprintf("artist:%d:relation", a.ID)
+		relAny, relErr := h.d.Cache.GetOrLoad(ctx, keyRel, h.d.CacheTTL, func(ctx context.Context) (any, error) {
+			return fetch.GetArtistRelation(ctx, h.d.Client, a.ID)
+		})
+		if relErr != nil || relAny == nil {
+			continue
+		}
+		rel := relAny.(domain.ArtistRelation)
+
+		match := false
+		if city != "" {
+			for slug := range rel.DatesLocations {
+				if strings.ToLower(slug) == city {
+					match = true
+					break
+				}
+			}
+		} else {
+			// country
+			for slug := range rel.DatesLocations {
+				parts := strings.Split(slug, "-")
+				if len(parts) >= 2 {
+					c := strings.ToLower(parts[len(parts)-1])
+					if c == country {
+						match = true
+						break
+					}
+				}
+			}
+		}
+		if match {
+			out = append(out, artistMini{ID: a.ID, Name: a.Name, Image: a.Image})
+		}
+	}
+
+	// Sort A→Z
+	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
+
+	resp := map[string]any{
+		"count":      len(out),
+		"items":      out,
+		"updated_at": time.Now().UTC().Format(time.RFC3339),
+	}
+	if city != "" {
+		resp["city"] = city
+		resp["city_label"] = service.LocationLabel(city)
+	} else {
+		resp["country"] = country
+		resp["country_label"] = service.CountryLabel(country)
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
 // GET /api/v1/artists/{id}/insights
