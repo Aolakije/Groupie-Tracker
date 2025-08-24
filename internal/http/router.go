@@ -2,7 +2,10 @@ package server
 
 import (
 	"net/http"
+	"strings"
+	"time"
 
+	"groupie-tracker/internal/platform"
 	"groupie-tracker/internal/render"
 )
 
@@ -10,6 +13,8 @@ import (
 type Deps struct {
 	Client   *http.Client
 	Renderer *render.Renderer
+	Cache    *platform.Cache
+	CacheTTL time.Duration
 }
 
 type handlers struct {
@@ -32,7 +37,7 @@ func NewRouter(d Deps) *http.ServeMux {
 	// JSON API (stubs returning { "ok": true } for now)
 	mux.HandleFunc("/api/v1/featured-artists", h.APIFeaturedArtists)
 	mux.HandleFunc("/api/v1/artists", h.APIArtists)
-	mux.HandleFunc("/api/v1/artists/", h.APIArtistByID) // /api/v1/artists/{id}
+	mux.HandleFunc("/api/v1/artists/", h.APIArtistRouter) // /api/v1/artists/{id}
 	mux.HandleFunc("/api/v1/dates/explore", h.APIDatesExplore)
 	mux.HandleFunc("/api/v1/locations/explore", h.APILocationsExplore)
 	mux.HandleFunc("/api/v1/lookup/artists-by-date", h.APILookupArtistsByDate)
@@ -43,4 +48,19 @@ func NewRouter(d Deps) *http.ServeMux {
 
 	// NotFound: ServeMux will 404 anything unregistered; we’ll render a template later.
 	return mux
+}
+
+// Simple dynamic dispatcher for /api/v1/artists/*
+func (h *handlers) APIArtistRouter(w http.ResponseWriter, r *http.Request) {
+	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/") // api v1 artists {id} [relation]
+	if len(parts) < 4 {
+		writeError(w, http.StatusNotFound, "NOT_FOUND", "artist path missing id")
+		return
+	}
+	// Relation subresource?
+	if len(parts) >= 5 && parts[4] == "relation" {
+		h.APIArtistRelationByID(w, r)
+		return
+	}
+	h.APIArtistByID(w, r)
 }
