@@ -517,6 +517,50 @@ func (h *handlers) APILookupArtistsByLocation(w http.ResponseWriter, r *http.Req
 	writeOK(w)
 }
 
+// GET /api/v1/artists/{id}/insights
+func (h *handlers) APIArtistInsights(w http.ResponseWriter, r *http.Request) {
+	id, ok := extractArtistID(r.URL.Path)
+	if !ok {
+		writeError(w, http.StatusNotFound, "NOT_FOUND", "artist id missing")
+		return
+	}
+	// ensure engine exists
+	if h.d.Insights == nil {
+		writeError(w, http.StatusServiceUnavailable, "UNAVAILABLE", "insights engine not available")
+		return
+	}
+
+	// Context for this request (8s)
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+
+	reqID := fmt.Sprintf("%d-%d", id, time.Now().UnixNano())
+	respCh := make(chan service.Result, 1)
+
+	job := service.Job{
+		ReqID:    reqID,
+		ArtistID: id,
+		Ctx:      ctx,
+		Resp:     respCh,
+	}
+
+	if ok := h.d.Insights.Submit(job); !ok {
+		writeError(w, http.StatusServiceUnavailable, "QUEUE_FULL", "too many concurrent insight requests")
+		return
+	}
+
+	select {
+	case res := <-respCh:
+		if res.Err != nil {
+			writeError(w, http.StatusBadGateway, "INSIGHTS_ERROR", res.Err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, res.Data)
+	case <-ctx.Done():
+		writeError(w, http.StatusGatewayTimeout, "TIMEOUT", "insights computation timed out")
+	}
+}
+
 // GET /api/v1/artists/{id}/relation
 func (h *handlers) APIArtistRelationByID(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)

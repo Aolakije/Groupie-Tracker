@@ -12,6 +12,7 @@ import (
 	server "groupie-tracker/internal/http"
 	"groupie-tracker/internal/platform"
 	"groupie-tracker/internal/render"
+	"groupie-tracker/internal/service"
 )
 
 func main() {
@@ -34,21 +35,26 @@ func main() {
 	// 4) create and pass cache
 	cache := platform.NewCache(cfg.CacheTTL > 0)
 
-	// 5) Router (all routes registered as stubs for now)
+	// 5) Insights engine: queue size 64, 4 workers (tweak as you like)
+	ins := service.NewInsightsEngine(client, cache, cfg.CacheTTL, 64, 4)
+	ins.Start(4)
+
+	// 6) Router (all routes registered as stubs for now)
 	mux := server.NewRouter(server.Deps{
 		Client:   client,
 		Renderer: rndr,
 		Cache:    cache,
 		CacheTTL: cfg.CacheTTL,
+		Insights: ins,
 	})
 
-	// 6) Static files
+	// 7) Static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
-	// 7) Middlewares (recover → logging → mux)
+	// 8) Middlewares (recover → logging → mux)
 	handler := server.Recover(server.Logging(mux))
 
-	// 8) HTTP server + graceful shutdown
+	// 9) HTTP server + graceful shutdown
 	srv := &http.Server{
 		Addr:              cfg.Addr(),
 		Handler:           handler,
@@ -67,6 +73,7 @@ func main() {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	<-stop
+	ins.Close() // stop engine
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
