@@ -1,0 +1,7 @@
+{{ define "relation" -}}
+  {{ template "layout" . }}
+{{- end }}
+{{ define "content" -}}
+  <h1>{{ .Title }}</h1>
+  <p>Pick an artist, then call <code>/api/v1/artists/{id}/relation</code>.</p>
+{{- end }}
