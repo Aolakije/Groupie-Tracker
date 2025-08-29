@@ -1,4 +1,5 @@
 .env
 /bin/
 /dist/
-OS cruft
+OS cruftRomain/static/img/
+Romain/favicon.ico
