@@ -8,7 +8,7 @@
 </head>
 <body>
     <div class="container">
-        <h1>🎵 Groupie Tracker - Concert Dates</h1>
+        <h1>Concert Dates</h1>
         
         <div class="form-container">
             <div class="form-group">
@@ -171,7 +171,7 @@
                     });
 
                     const dataSource = artistsData === this.getMockData() ? " (Sample Data)" : "";
-                    this.showMessage(`Loaded ${this.artists.length} artists${dataSource}. Please select an artist and year to view concert dates.`, 'success');
+                    this.showMessage(`${dataSource} Please select an artist and year to view concert dates.`, 'success');
                     
                 } catch (error) {
                     console.error("Error loading artists:", error);
