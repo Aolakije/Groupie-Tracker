@@ -393,7 +393,7 @@ input[type="radio"] {
     column-gap: 8rem;
     width: 100%;
     max-width: 800px;
-    margin-top: 2rem;
+    margin-top: 0.5rem;
     position: relative;
     z-index: 10;
     justify-content: center;
@@ -404,12 +404,11 @@ input[type="radio"] {
     color: #d6ed17;
     border-radius: 50%;
     padding: 20px;
-    width: 200px;
-    height: 200px;
+    width: 180px;
+    height: 180px;
     box-shadow: 0 0 60px rgba(219, 243, 4, 0.769), 
-                0 0 60px rgba(131, 144, 18, 0.999),
-                0 0 60px rgba(204, 222, 10, 0.999);
-    text-align: center;
+                0 0 60px rgba(131, 144, 18, 0.999);
+                    text-align: center;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.2);
@@ -429,14 +428,9 @@ input[type="radio"] {
 }
 
 .grid-item h2, .grid-item h3 {
-    text-shadow: #000e1b 0px 0px 10px, #d6ed17 0px 0px 20px;
-    margin-top: 20rem;
-    font-size: 1.6rem;
-}
-
-.grid-item p {
-    font-size: 0.9rem;
-    line-height: 1.4;
+    text-shadow: #000e1b 0px 0px 10px, #25261f 0px 0px 20px;
+    margin-top: 14rem;
+    font-size: 1.5rem;
 }
 
 /* Responsive Design */
