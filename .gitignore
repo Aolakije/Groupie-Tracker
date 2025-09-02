@@ -3,3 +3,6 @@
 /dist/
 OS cruftRomain/static/img/
 Romain/favicon.ico
+.DS_Store
+static/**/.DS_Store
+templates/.DS_Store
