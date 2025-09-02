@@ -109,38 +109,37 @@
 
         async function fetchArtists() {
             try {
-                console.log('Fetching artists from API...');
-                
+                console.log('Fetching featured artists from backend…');
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 10000);
                 
-                const response = await fetch('https://groupietrackers.herokuapp.com/api/artists', {
-                    signal: controller.signal,
-                    mode: 'cors',
-                    headers: {
-                        'Accept': 'application/json',
-                    }
-                });
-                
+                const resp = await fetch('/api/v1/featured-artists?limit=5', { signal: controller.signal });
                 clearTimeout(timeoutId);
                 
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const payload = await resp.json();   // { items: [...] }
+
+                // Map server items -> slideshow model
+                const items = Array.isArray(payload.items) ? payload.items : [];
+                artists = items.map(it => ({
+                    id: it.id,
+                    name: it.name,
+                    // server already picked the best image (teaser or upstream)
+                    image: it.image,     // used for preview tiles
+                    image2: it.image,    // used for big background
+                    creationDate: it.highlight?.creation_year ?? '',
+                    firstAlbum: it.highlight?.first_album ?? '',  // ISO YYYY-MM-DD
+                    // If backend later adds members array, use it; otherwise empty and we’ll fall back to member_count
+                    members: it.members ?? [],
+                    memberCount: it.highlight?.member_count ?? (it.members ? it.members.length : 0),
+                }));
                 
-                const data = await response.json();
-                artists = data.slice(0, 5);
-                console.log('Successfully fetched artists:', artists.map(a => a.name));
-                
+                console.log('Featured:', artists.map(a => a.name));
                 initializeSlideshow();
-                
-            } catch (error) {
-                console.error('Error fetching artists:', error);
-                console.log('Using fallback data...');
-                
+            } catch (err) {
+                console.error('Featured fetch failed, using fallback:', err);
+                // Fallback demo data
                 artists = fallbackArtists;
-                
-                document.getElementById('loading').style.display = 'none';
                 document.getElementById('error').style.display = 'block';
                 document.getElementById('error').innerHTML = `
                     <div>Using demo data due to network issues</div>
@@ -148,19 +147,13 @@
                         The slideshow will continue with sample artists
                     </div>
                 `;
-                
-                setTimeout(() => {
-                    document.getElementById('error').style.display = 'none';
-                    initializeSlideshow();
-                }, 1000);
+            initializeSlideshow();
             }
         }
 
         function initializeSlideshow() {
-            console.log('Initializing slideshow...');
             document.getElementById('loading').style.display = 'none';
             document.getElementById('slideshowContainer').style.display = 'block';
-            
             createSlides();
             createNavigation();
             createPreviewSlides();
@@ -171,32 +164,37 @@
 
         function createSlides() {
             const container = document.getElementById('slidesContainer');
-            console.log('Creating slides...');
-            
+
             artists.forEach((artist, index) => {
                 const slide = document.createElement('div');
                 slide.className = `slide slide${index + 1}`;
-                
-                console.log(`Setting background image for ${artist.name}: ${artist.image2}`);
                 slide.style.backgroundImage = `url(${artist.image2})`;
-                
-                const membersList = artist.members.slice(0, 2).join(', ') + 
-                    (artist.members.length > 2 ? ` and ${artist.members.length - 2} more` : '');
-                
+
+                // Members text: prefer names; else fall back to count
+                const hasNames = Array.isArray(artist.members) && artist.members.length > 0;
+                const count = artist.memberCount ?? (hasNames ? artist.members.length : 0);
+                const membersList = hasNames
+                    ? artist.members.slice(0, 2).join(', ') + (artist.members.length > 2 ? ` and ${artist.members.length - 2} more` : '')
+                    : `${count} member${count === 1 ? '' : 's'}`;
+
                 slide.innerHTML = `
                     <div class="content">
-                        <div class="artist-tag">Est. ${artist.creationDate}</div>
-                        <div class="title">${artist.name.toUpperCase()}</div>
+                        <div class="artist-tag">Est. ${artist.creationDate ?? ''}</div>
+                        <div class="title">${(artist.name || '').toUpperCase()}</div>
                         <div class="description">
-                            Featuring ${membersList}. 
-                            Their musical journey began in ${artist.creationDate}.
+                            Featuring ${membersList}.
+                            Their musical journey began in ${artist.creationDate ?? ''}.
                         </div>
-                        <p class="explore-btn">First album released on: ${artist.firstAlbum}</p>
+                        <p class="explore-btn">First album released on: ${artist.firstAlbum ?? ''}</p>
                     </div>
                 `;
-                
-                container.appendChild(slide);
+            container.appendChild(slide);
+
+            // Click → go to detail page
+            slide.addEventListener('click', () => {
+                if (artist.id) window.location.href = `/artist/${artist.id}`;
             });
+        });
         }
 
         function createNavigation() {
@@ -325,6 +323,7 @@
         window.addEventListener('load', () => {
             console.log('Page fully loaded');
         });
+        fetchArtists();
     </script>
 </body>
 </html>

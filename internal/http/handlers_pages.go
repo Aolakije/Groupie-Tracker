@@ -18,7 +18,7 @@ func (h *handlers) Home(w http.ResponseWriter, r *http.Request) {
 		h.render404(w, r)
 		return
 	}
-	_ = h.d.Renderer.Render(w, "home", render.PageData{
+	_ = h.d.Renderer.Render(w, "homepage", render.PageData{
 		Title: "Home",
 	})
 }
