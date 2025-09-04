@@ -20,6 +20,7 @@ func (h *handlers) APIFeaturedArtists(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
+	// limit param (1..24), default 12
 	limit := 12
 	if s := strings.TrimSpace(r.URL.Query().Get("limit")); s != "" {
 		n, err := strconv.Atoi(s)
@@ -36,6 +37,7 @@ func (h *handlers) APIFeaturedArtists(w http.ResponseWriter, r *http.Request) {
 		limit = n
 	}
 
+	// Live artists
 	artistsAny, err := h.d.Cache.GetOrLoad(ctx, "artists:list", h.d.CacheTTL, func(ctx context.Context) (any, error) {
 		return fetch.GetArtists(ctx, h.d.Client)
 	})
@@ -45,11 +47,11 @@ func (h *handlers) APIFeaturedArtists(w http.ResponseWriter, r *http.Request) {
 	}
 	artists := artistsAny.([]domain.Artist)
 
+	// Teasers (optional)
 	teasersAny, err := h.d.Cache.GetOrLoad(ctx, "teasers:list", h.d.CacheTTL, func(ctx context.Context) (any, error) {
 		return fetch.GetTeasers(ctx, h.d.Client)
 	})
 	if err != nil {
-		// Continue without teasers if fetch fails; stale-on-error may still supply a value.
 		teasersAny = []domain.Teaser{}
 	}
 	teasers, _ := teasersAny.([]domain.Teaser)
@@ -61,25 +63,36 @@ func (h *handlers) APIFeaturedArtists(w http.ResponseWriter, r *http.Request) {
 	if limit > len(artists) {
 		limit = len(artists)
 	}
-	items := make([]map[string]any, 0, limit)
 
+	items := make([]map[string]any, 0, limit)
 	for i := 0; i < limit; i++ {
 		a := artists[i]
+
 		firstISO := ""
 		if iso, err := service.NormalizeDate(a.FirstAlbum); err == nil {
 			firstISO = iso
 		}
 
 		teaser := tByID[a.ID]
-		image := a.Image
+
+		// HERO image (unchanged behavior): prefer teaser image; fallback to upstream
+		heroImage := a.Image
 		if teaser.Image != "" {
-			image = teaser.Image
+			heroImage = teaser.Image
+		}
+
+		// PREVIEW image: the upstream Groupie image (small thumb)
+		smallImage := a.Image
+		if smallImage == "" {
+			// very defensive fallback to hero to avoid empty field
+			smallImage = heroImage
 		}
 
 		items = append(items, map[string]any{
-			"id":    a.ID,
-			"name":  a.Name,
-			"image": image,
+			"id":          a.ID,
+			"name":        a.Name,
+			"image":       heroImage,  // big hero (backwards compatible)
+			"image_small": smallImage, // NEW: preview/thumb
 			"highlight": map[string]any{
 				"member_count":  len(a.Members),
 				"creation_year": a.CreationDate,

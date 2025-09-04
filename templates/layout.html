@@ -6,27 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ .Title }}</title>
   <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="icon" href="/static/favicon_io-2/favicon.ico" type="image/x-icon">
+  {{ block "head_extra" . }}{{ end }}
 </head>
 <body>
-  <header class="site-header">
-    <nav class="container">
-      <a href="/">Home</a>
-      <a href="/artists">Artists</a>
-      <a href="/dates">Dates</a>
-      <a href="/locations">Locations</a>
-      <a href="/relation">Relation</a>
-    </nav>
-  </header>
-
   <main class="container">
-    {{ template "content" . }}
+    {{ block "content" . }}{{ end }}
   </main>
-
-  <footer class="site-footer container">
-    <small>Groupie Tracker • Demo</small>
-  </footer>
-
-  <script src="/static/js/app.js"></script>
 </body>
 </html>
 {{- end }}

@@ -23,6 +23,19 @@ func (h *handlers) Home(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (h *handlers) SlidesPage(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", "GET")
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if err := h.d.Renderer.Render(w, "slides", render.PageData{
+		Title: "Explore"}); err != nil {
+		h.render404(w, r)
+		return
+	}
+}
+
 func (h *handlers) ArtistsPage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", "GET")

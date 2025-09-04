@@ -1,15 +1,29 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+:root{
+  --rail-gap: 12px;
+  --rail-visible: 3;
+  /* NEW: how much the side cards tuck under the active one */
+  --preview-overlap: 18px; /* tweak 12–24px to taste */
+  --arrow-offset: -20px;
 }
 
-body {
-    font-family: 'Anurati', sans-serif;
-    background: linear-gradient(110deg, #000e1b, #101820 45%, #d6ed17);
-    color: white;
-    overflow-x: hidden;
-    min-height: 100vh;
+/* base */
+*{
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0
+}
+
+@font-face {
+    font-family: 'Anurati';
+    src: url('../Fonts/Anurati.otf') format('opentype');
+}
+
+body{
+  /* font-family: 'Anurati',sans-serif;*/
+  background: linear-gradient(110deg, #000e1b, #101820 45%, #d6ed17);
+  color: white;
+  overflow-x: hidden;
+  min-height: 100vh;
 }
 
 .container {
@@ -23,7 +37,7 @@ body {
     padding-top: 3vh;
 }
 
-/* Loading and Error Styles */
+/* loading/error */
 .loading, .error {
     position: fixed;
     top: 50%;
@@ -46,94 +60,66 @@ body {
     border-color: rgba(255, 107, 107, 0.3);
 }
 
-/* Slideshow Container */
-.slideshow-container {
-    position: relative;
-    width: 90%;
-    max-width: 1500px;
-    height: 60vh;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    margin-bottom: 1rem;
-    flex-shrink: 0;
+/* radios */
+input[type="radio"]{ display:none; }
+
+/* track (left) */
+
+.slide{
+  flex: 0 0 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
 }
 
-/* Hidden radio inputs for slide control */
-input[type="radio"] {
-    display: none;
+/* overlay content */
+.content{
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 8vh 28px 28px; /* start higher up */
+  background: linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.75) 90%);
+  animation: contentIn 600ms ease 80ms both;
 }
 
-.slides {
-    position: relative;
-    width: 500%;
-    height: 100%;
-    display: flex;
-    transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.slide {
-    width: 20%;
-    height: 100%;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    display: flex;
-    align-items: flex-end;
-    position: relative;
-}
-
-#slide1:checked ~ .slides { transform: translateX(0%); }
-#slide2:checked ~ .slides { transform: translateX(-20%); }
-#slide3:checked ~ .slides { transform: translateX(-40%); }
-#slide4:checked ~ .slides { transform: translateX(-60%); }
-#slide5:checked ~ .slides { transform: translateX(-80%); }
-
-.content {
-    position: relative;
-    z-index: 2;
-    padding: 40px;
-    width: 100%;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
-    transform: translateY(50px);
+@keyframes contentIn{
+  from{
     opacity: 0;
-    animation: slideInContent 2s ease-out 0.5s forwards;
+    transform: translateY(18px)
+  }to{
+    opacity: 1;
+    transform: none
+  }
 }
 
-@keyframes slideInContent {
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
+.artist-tag{
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  font-weight: bold;
+  text-transform: uppercase;
+  background:rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-.artist-tag {
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    padding: 8px 16px;
-    border-radius: 25px;
-    font-size: 15px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    display: inline-block;
-    margin-bottom: 5px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.title {
-    font-size: 4rem;
-    font-weight: bold;
-    margin-bottom: 5px;
-    background: linear-gradient(45deg, #fff, #f0f8ff);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
-    animation: titleGlow 2s ease-in-out infinite alternate;
+.title{
+  font-size: clamp(2rem,5vw,4rem);
+  font-weight: bold;
+  margin-bottom: 5px;
+  background: linear-gradient(45deg,#fff,#f0f8ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 24px rgba(255, 255, 255, 0.5);
+  animation: titleGlow 2s ease-in-out infinite alternate;
 }
 
 @keyframes titleGlow {
@@ -141,211 +127,374 @@ input[type="radio"] {
     to { filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.6)); }
 }
 
-.description {
-    font-size: 1.1rem;
-    line-height: 1.6;
-    margin-bottom: 10px;
-    opacity: 0.9;
+.teaser{
+  margin: 6px 0 8px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  opacity: 0.95;
 }
 
-.explore-btn {
-    background: linear-gradient(45deg, #000e1b);
-    border: none;
-    padding: 15px 30px;
-    border-radius: 30px;
-    color: #d6ed17;
-    font-weight: bold;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    text-decoration: none;
-    display: inline-block;
+.chips{
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0 8px;
 }
 
-.explore-btn:hover {
-    transform: translateY(-2px);
-    background: linear-gradient(45deg, #d6ed17);
-    color: #000e1b;
+.chip{
+  font-size: .85rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.24);
 }
 
-/* Navigation Dots */
-.navigation {
-    position: absolute;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 15px;
-    z-index: 10;
+.stats{
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  opacity: 0.95;
+  font-size: 0.98rem;
+  margin: 6px 0 10px;
 }
 
-.nav-label {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.4);
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border: 2px solid transparent;
-    position: relative;
+.songs{
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+  padding: 0;
 }
 
-.nav-label:hover {
-    background: rgba(255, 255, 255, 0.7);
-    transform: scale(1.1);
+.songs li{
+  font-size: 0.92rem;
+  opacity: 0.95;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(0,0,0,.25);
+  border: 1px solid rgba(255,255,255,.18);
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.progress-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 4px;
-    background: linear-gradient(110deg, #000e1b, #101820 45%, #d6ed17);
-    z-index: 10;
-    width: 0%;
-    transition: width 0.3s ease;
+/* labeled blocks for Genres / Top Songs */
+.meta-block {
+  margin: 10px 0 8px;
 }
 
-/* Progress bar width based on active slide */
-#slide1:checked ~ .progress-bar { width: 20%; }
-#slide2:checked ~ .progress-bar { width: 40%; }
-#slide3:checked ~ .progress-bar { width: 60%; }
-#slide4:checked ~ .progress-bar { width: 80%; }
-#slide5:checked ~ .progress-bar { width: 100%; }
-
-/* Active dot styling */
-#slide1:checked ~ .navigation .nav-label[for="slide1"],
-#slide2:checked ~ .navigation .nav-label[for="slide2"],
-#slide3:checked ~ .navigation .nav-label[for="slide3"],
-#slide4:checked ~ .navigation .nav-label[for="slide4"],
-#slide5:checked ~ .navigation .nav-label[for="slide5"] {
-    background: #000e1b;
-    transform: scale(1.3);
+.meta-label {
+  font-size: .8rem;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  opacity: .9;
+  margin-bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,0,0,.25);
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.18);
 }
 
-/* Preview Card - Extended width to accommodate three cards side by side */
-.preview-card {
-    position: fixed;
-    top: 45%;
-    right: 10px; /* Moved back on screen so right arrow is visible */
-    transform: translateY(-50%);
-    width: 480px; 
-    height: 220px; 
-    z-index: 100;
-    transition: all 0.3s ease;
-    overflow: visible; /* Allow cards to extend beyond container */
+/* tiny dot to visually anchor the label */
+.meta-label::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent, #d6ed17);
+  box-shadow: 0 0 10px rgba(214,237,23,.5);
+}
+
+/* reuse your chips and songs but give them a touch more separation */
+.meta-block .chips { margin-top: 6px; }
+.meta-block .songs { margin-top: 6px; }
+
+.actions{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.btn{
+  background: linear-gradient(45deg, #000e1b);
+  border: none;
+  padding: 15px 30px;
+  border-radius: 30px;
+  color: #d6ed17;
+  font-weight: bold;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn:hover{
+  transform: translateY(-2px);
+  background: linear-gradient(45deg, #d6ed17);
+  color: #000e1b;
+  cursor: pointer;
+}
+
+.btn.ghost{
+  border-color: rgba(255,255,255,.35);
+  color: #fff;
+}
+
+.btn.ghost:hover{
+  background: #fff;
+  color: #000;
+}
+
+/* dots & progress */
+.navigation{
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 15px;
+  z-index: 10;
+}
+
+.nav-label{
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+  position: relative;
+}
+
+.nav-label:hover{
+  transform: scale(1.1);
+  background:rgba(255, 255, 255, 0.75); }
+
+.progress-bar{
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  width: 0%;
+  background: linear-gradient(110deg,var(--bg-1),var(--bg-2) 45%,var(--accent));
+  transition: width 300ms ease;
+  z-index: 10;
+}
+
+/* grid nav below */
+.grid-container{
+  display: grid;
+  grid-template-columns: repeat(4,200px);
+  column-gap: 8rem;
+  width: 100%;
+  max-width: 800px;
+  margin-top: 0.5rem;
+  justify-content: center;
+  z-index: 10;
+}
+
+.grid-item{
+  background: #000e1b;
+  color: var(--accent);
+  border-radius: 50%;
+  padding: 20px;
+  width: 180px;
+  height: 180px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 0 44px rgba(219,243,4,.55), 0 0 44px rgba(131,144,18,.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+}
+
+.grid-item:hover{
+  transform: scale(1.05);
+  box-shadow: 0 16px 32px rgba(0,0,0,.35);
+}
+
+.grid-item h2,.grid-item h3{
+  text-shadow: #000e1b 0 0 10px,#25261f 0 0 20px;
+  margin-top: 14rem;
+  font-size: 1.5rem;
+}
+
+/* --- Base: two-column hero + vertical rail --- */
+.slideshow-container{
+  display: grid;
+  grid-template-columns: 3fr minmax(260px, 1fr);
+  grid-template-areas: "main rail";
+  gap: 0;
+  position: relative;
+  width: min(92%, 1400px);
+  height: 58vh;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 18px 40px rgba(0,0,0,.45);
+}
+
+.slides{
+  grid-area: main;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;                              /* <-- critical */
+  will-change: transform;
+  transition: transform 600ms cubic-bezier(.4,0,.2,1);
+}
+
+/* --- preview rail --- */
+.preview-card{
+  position: fixed;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  width: 480px;
+  height: 220px;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* IMPORTANT: no flex gap here, it affects hidden items too */
+  gap: 0;
+  overflow: visible;
 }
 
 .preview-card:hover {
-    transform: translateY(-50%) scale(1.02);
+  transform: translateY(-50%) scale(1.02);
 }
 
-.preview-slide {
-    position: absolute;
-    top: 50%;
-    background-size: cover;
-    background-position: center;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    background-color: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+/* Each visible tile takes exactly 1/3 of the rail minus margins */
+.preview-slide{
+  order: 3;
+  /* width = (100% - total horizontal margins) / 3 */
+  flex: 0 0 calc(
+    (100% - ((var(--rail-visible) - 1) * var(--rail-gap)))
+    / var(--rail-visible)
+  );
+  height: 100%;
+  margin: 0 calc(var(--rail-gap) / 2);
+
+  background-size: cover;
+  background-position: center;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  transition: transform .35s ease, filter .35s ease, opacity .35s ease, flex-basis .35s ease, margin .35s ease;
+  cursor: pointer;
+  position: relative;
+  z-index: 1; /* base layer for all tiles */
 }
 
-/* Three-card preview layout - active card bigger than prev/next */
-.preview-slide.prev {
-    left: 0px; 
-    width: 120px; 
-    height: 160px; 
-    transform: translateY(-50%) scale(1);
-    opacity: 0.6;
-    z-index: 1;
+/* collapse non-adjacent items so they don't consume space or margins */
+.preview-slide.hidden{
+  order: 4;
+  opacity: 0;
+  pointer-events: none;
+  flex-basis: 0 !important;
+  width: 0 !important;
+  margin: 0 !important;
+  transform: scale(.8);
 }
 
-.preview-slide.active {
-    left: 140px; /* Center position, adjusted for bigger size */
-    width: 210px; /* Bigger width */
-    height: 270px; /* Bigger height */
-    transform: translateY(-50%) scale(1);
-    opacity: 1;
-    z-index: 3;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+/* keep your state styles */
+.preview-slide.prev{
+  order: 0;
+  filter: blur(4px) brightness(.9);
+  opacity:.55;
+  transform: translateX(var(--preview-overlap)) scale(.96);
+  z-index: 1;
 }
 
-.preview-slide.next {
-    left: 365px; /* Far right position, adjusted */
-    width: 120px; /* Smaller width */
-    height: 160px; /* Smaller height */
-    transform: translateY(-50%) scale(1);
-    opacity: 0.6;
-    z-index: 1;
+.preview-slide.active{
+  order: 1;
+  filter: none;
+  opacity:1;
+  transform: scale(1.1);
+  outline: 2px solid rgba(214,237,23,.9);
+  outline-offset: 2px;
+  box-shadow: 0 18px 36px rgba(0,0,0,.45);
+  z-index: 3;                         /* above prev/next */
+  margin-left:  calc(-1 * var(--preview-overlap));
+  margin-right: calc(-1 * var(--preview-overlap));
+  box-shadow:
+    0 18px 36px rgba(0,0,0,.45),
+    inset 0 0 40px rgba(0,0,0,.25);
 }
 
-.preview-slide.hidden {
-    opacity: 0;
-    transform: translateY(-50%) scale(0.5);
-    z-index: 0;
-    pointer-events: none;
+.preview-slide.next{
+  order: 2;
+  filter: blur(2px) brightness(1);
+  opacity:.80;
+  transform: translateX(calc(-1 * var(--preview-overlap))) scale(.96);
+  z-index: 1;
 }
 
-/* Preview Arrow Styles - Fixed positioning */
-.preview-arrow {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 50px;
-    height: 50px;
-    background: #070707fa;
-    backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 50%;
-    color: #d6ed17;
-    font-size: 24px;
-    font-weight: bold;
-    cursor: pointer;
-    z-index: 110;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-    text-shadow: 0 0 10px rgba(214, 237, 23, 0.5);
-    outline: none;
+/* arrows stay centred vertically at the sides */
+.preview-arrow{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #070707fa; color: var(--accent);
+  border: 1px solid rgba(255,255,255,.18);
+  display: flex; align-items: center; justify-content: center;
+  color: #d6ed17;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  /* font-size: 18px; font-weight: 700;*/ 
+  z-index: 5;
+  align-items: center;
+  justify-content: center;
+  transition: transform .2s ease, background .2s ease;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  text-shadow: 0 0 10px rgba(214, 237, 23, 0.5);
+  outline: none;
 }
 
-.preview-arrow:hover {
-    background: rgba(214, 237, 23, 0.2);
-    border-color: #d6ed17;
-    transform: translateY(-50%) scale(1.1);
-    box-shadow: 0 0 30px rgba(214, 237, 23, 0.4),
-                0 0 60px rgba(214, 237, 23, 0.2),
-                0 8px 25px rgba(0, 0, 0, 0.4);
-    color: #fff;
-    text-shadow: 0 0 15px rgba(214, 237, 23, 0.8);
-}
-
-.preview-arrow:active {
-    transform: translateY(-50%) scale(0.95);
-    background: linear-gradient(45deg, #000e1b, #101820);
-    color: #d6ed17;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3),
-                0 0 20px rgba(214, 237, 23, 0.6);
-}
-
-.preview-arrow-left {
-    left: -35px; /* Positioned outside the left edge */
-    animation: pulseLeft 2s ease-in-out infinite;
+.preview-arrow-left  {
+  left: var(--arrow-offset);
+  animation: pulseRight 2s ease-in-out infinite;
 }
 
 .preview-arrow-right {
-    right: -15px; /* Positioned outside the right edge */
-    animation: pulseRight 2s ease-in-out infinite;
+  right: var(--arrow-offset);
+  animation: pulseLeft 2s ease-in-out infinite;
 }
 
-/* Arrow pulsing animations */
+  .preview-arrow:hover {
+  transform: translateY(-50%) scale(1.06);
+  background: rgba(214, 237, 23, 0.22);
+  color:#fff;
+  border-color: #d6ed17;
+  box-shadow: 0 0 30px rgba(214, 237, 23, 0.4),
+              0 0 60px rgba(214, 237, 23, 0.2),
+              0 8px 25px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 0 15px rgba(214, 237, 23, 0.8);
+}
+
 @keyframes pulseLeft {
     0%, 100% { 
         transform: translateY(-50%) translateX(0px);
@@ -368,222 +517,69 @@ input[type="radio"] {
     }
 }
 
-/* Enhanced arrow hover states */
-.preview-card:hover .preview-arrow {
-    opacity: 1;
-    background: rgba(255, 255, 255, 0.15);
+/* --- Large tablets: keep two columns, make rail a bit narrower if needed --- */
+@media (max-width:1200px){
+  .slideshow-container{
+    grid-template-columns: 2.25fr 1fr;
+    height: 56vh;
+  }
 }
 
-.preview-card:hover .preview-arrow:hover {
-    background: rgba(214, 237, 23, 0.25);
-    transform: translateY(-50%) scale(1.15);
+/* --- ≤900px: stack rail below hero (no absolute offsets) --- */
+@media (max-width:900px){
+  .preview-card{
+    right: 0;
+    left: 0;
+    margin: 0 auto;
+    width: min(94vw, 560px);
+    height: 160px;
+    gap: 10px;
+  }
+  .preview-slide{ flex: 0 0 30%; height: 100%; }
+  .preview-arrow{ display: none; }
 }
 
-/* Focus states for accessibility */
-.preview-arrow:focus {
-    outline: 2px solid #d6ed17;
-    outline-offset: 2px;
-    background: rgba(214, 237, 23, 0.15);
+/* --- ≤480px: slightly shorter rail --- */
+@media (max-width:480px){
+  .slideshow-container{
+    grid-template-rows: 1fr 160px;
+    height: 52vh;
+  }
 }
 
-/* Grid Container */
-.grid-container {
-    display: grid;
-    grid-template-columns: repeat(4, 200px);
-    column-gap: 8rem;
-    width: 100%;
-    max-width: 800px;
-    margin-top: 0.5rem;
-    position: relative;
-    z-index: 10;
-    justify-content: center;
+/* gentle depth on hover (desktop only) */
+@media (hover:hover){
+  .preview-slide:hover{ transform: scale(1.04); }
 }
 
-.grid-item {
-    background: #000e1b;
-    color: #d6ed17;
-    border-radius: 50%;
-    padding: 20px;
-    width: 180px;
-    height: 180px;
-    box-shadow: 0 0 60px rgba(219, 243, 4, 0.769), 
-                0 0 60px rgba(131, 144, 18, 0.999);
-                    text-align: center;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+/* soft edge fades so the trio feels framed */
+.preview-card::before,
+.preview-card::after{
+  content:"";
+  position:absolute;
+  top:0; bottom:0;
+  width:38px;
+  pointer-events:none;
+  z-index:4;
+}
+.preview-card::before{
+  left:0;
+  background:linear-gradient(to right, rgba(0,0,0,.35), transparent);
+}
+.preview-card::after{
+  right:0;
+  background:linear-gradient(to left, rgba(0,0,0,.35), transparent);
 }
 
-.grid-item:hover {
-    transform: scale(1.05);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+/* keyboard visibility */
+.preview-slide:focus-visible{
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
-.grid-item h2, .grid-item h3 {
-    text-shadow: #000e1b 0px 0px 10px, #25261f 0px 0px 20px;
-    margin-top: 14rem;
-    font-size: 1.5rem;
-}
-
-/* Responsive Design */
-@media (max-width: 1200px) {
-    .preview-card {
-        width: 400px;
-        height: 200px;
-        right: 15px;
-    }
-    
-    .preview-slide.prev, .preview-slide.next {
-        width: 100px;
-        height: 140px;
-    }
-    
-    .preview-slide.active {
-        width: 150px;
-        height: 200px;
-        left: 115px;
-    }
-    
-    .preview-slide.next {
-        left: 280px;
-    }
-    
-    .preview-arrow {
-        width: 45px;
-        height: 45px;
-        font-size: 16px;
-    }
-}
-
-@media (max-width: 768px) {
-    .title {
-        font-size: 2rem;
-    }
-    
-    .slideshow-container {
-        width: 95%;
-        height: 60vh;
-    }
-    
-    .content {
-        padding: 20px;
-    }
-    
-    .preview-card {
-        width: 300px;
-        height: 160px;
-        right: 10px;
-    }
-    
-    .preview-slide.prev, .preview-slide.next {
-        width: 80px;
-        height: 120px;
-    }
-    
-    .preview-slide.active {
-        width: 120px;
-        height: 160px;
-        left: 90px;
-    }
-    
-    .preview-slide.next {
-        left: 220px;
-    }
-    
-    .preview-arrow {
-        width: 40px;
-        height: 40px;
-        font-size: 14px;
-    }
-    
-    .preview-arrow-left {
-        left: -20px;
-    }
-    
-    .preview-arrow-right {
-        right: -20px;
-    }
-    
-    .grid-container {
-        grid-template-columns: 1fr;
-        gap: 30px;
-    }
-    
-    .grid-item {
-        width: 250px;
-        height: 180px;
-        border-radius: 15px;
-    }
-}
-
-@media (max-width: 480px) {
-    .container {
-        padding-top: 2vh;
-    }
-    
-    .slideshow-container {
-        height: 50vh;
-        margin-bottom: 0.5rem;
-    }
-    
-    .preview-card {
-        width: 250px;
-        height: 140px;
-        right: 5px;
-    }
-    
-    .preview-slide.prev, .preview-slide.next {
-        width: 65px;
-        height: 100px;
-    }
-    
-    .preview-slide.active {
-        width: 100px;
-        height: 140px;
-        left: 75px;
-    }
-    
-    .preview-slide.next {
-        left: 185px;
-    }
-    
-    .preview-arrow {
-        width: 35px;
-        height: 35px;
-        font-size: 12px;
-    }
-    
-    .preview-arrow-left {
-        left: -17px;
-    }
-    
-    .preview-arrow-right {
-        right: -17px;
-    }
-    
-    .title {
-        font-size: 1.5rem;
-    }
-    
-    .content {
-        padding: 15px;
-    }
-    
-    .grid-item {
-        width: 200px;
-        height: 160px;
-    }
-    
-    .grid-item h2, .grid-item h3 {
-        font-size: 1.3rem;
-        margin-top: 15rem;
-    }
+/* be kind to users who prefer less motion */
+@media (prefers-reduced-motion: reduce){
+  .preview-slide{
+    transition: none !important;
+  }
 }
