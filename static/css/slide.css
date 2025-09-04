@@ -405,6 +405,10 @@ input[type="radio"]{ display:none; }
   z-index: 1; /* base layer for all tiles */
 }
 
+/* optional: hide rail arrows until ready */
+.preview-card .preview-arrow { opacity: 0; pointer-events: none; }
+.preview-card.ready .preview-arrow { opacity: 1; pointer-events: auto; }
+
 /* collapse non-adjacent items so they don't consume space or margins */
 .preview-slide.hidden{
   order: 4;
@@ -484,7 +488,7 @@ input[type="radio"]{ display:none; }
   animation: pulseLeft 2s ease-in-out infinite;
 }
 
-  .preview-arrow:hover {
+.preview-arrow:hover {
   transform: translateY(-50%) scale(1.06);
   background: rgba(214, 237, 23, 0.22);
   color:#fff;
@@ -494,6 +498,9 @@ input[type="radio"]{ display:none; }
               0 8px 25px rgba(0, 0, 0, 0.4);
   text-shadow: 0 0 15px rgba(214, 237, 23, 0.8);
 }
+
+/* hide previews until JS marks ready */
+.slideshow-container:not(.is-ready) .preview-card { visibility: hidden; }
 
 @keyframes pulseLeft {
     0%, 100% { 
