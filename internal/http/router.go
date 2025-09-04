@@ -29,7 +29,8 @@ func NewRouter(d Deps) *http.ServeMux {
 	h := &handlers{d: d}
 
 	// Pages (SSR shells – placeholders for now)
-	mux.HandleFunc("/", h.Home)                    // GET /
+	mux.HandleFunc("/", h.Home) // GET /
+	mux.HandleFunc("/slides", h.SlidesPage)
 	mux.HandleFunc("/artists", h.ArtistsPage)      // GET /artists
 	mux.HandleFunc("/artist/", h.ArtistDetailPage) // GET /artist/{id}
 	mux.HandleFunc("/dates", h.DatesPage)          // GET /dates
