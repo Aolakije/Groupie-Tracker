@@ -100,6 +100,9 @@ function setupControls() {
     if (nextBtn) nextBtn.addEventListener('click', next);
 
     const area = $container();
+
+    // area.addEventListener('previewPrevBtn', prev);
+    // area.addEventListener('previewNextBtn', next);
     area.addEventListener('mouseenter', stopAuto);
     area.addEventListener('mouseleave', startAuto);
 

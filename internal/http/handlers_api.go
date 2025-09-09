@@ -241,6 +241,88 @@ func (h *handlers) APIArtistByID(w http.ResponseWriter, r *http.Request) {
 	writeError(w, http.StatusNotFound, "NOT_FOUND", "artist not found")
 }
 
+// GET /api/v1/locations/{id}
+func (h *handlers) APILocationsByID(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+
+	id, ok := extractIDFromTail(r.URL.Path) // works for .../locations/{id}
+	if !ok {
+		writeError(w, http.StatusNotFound, "NOT_FOUND", "id missing")
+		return
+	}
+
+	// Fetch upstream locations (cache result)
+	type upstreamLocations struct {
+		ID        int      `json:"id"`
+		Locations []string `json:"locations"`
+		DatesURL  string   `json:"dates"` // not used here
+	}
+	cacheKey := fmt.Sprintf("artist:%d:locations:raw", id)
+	locAny, err := h.d.Cache.GetOrLoad(ctx, cacheKey, h.d.CacheTTL, func(ctx context.Context) (any, error) {
+		u := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/locations/%d", id)
+		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+		req.Header.Set("User-Agent", "groupie-tracker/1.0 (+https://localhost)") // be polite
+		resp, err := h.d.Client.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("upstream: %s", resp.Status)
+		}
+		var up upstreamLocations
+		if err := json.NewDecoder(resp.Body).Decode(&up); err != nil {
+			return nil, err
+		}
+		return up, nil
+	})
+	if err != nil {
+		writeError(w, http.StatusBadGateway, "UPSTREAM_BAD_RESPONSE", err.Error())
+		return
+	}
+	up := locAny.(upstreamLocations)
+
+	// Optional: get artist name (nice to have)
+	name := ""
+	if artistsAny, _ := h.d.Cache.GetOrLoad(ctx, "artists:list", h.d.CacheTTL, func(ctx context.Context) (any, error) {
+		return fetch.GetArtists(ctx, h.d.Client)
+	}); artistsAny != nil {
+		for _, a := range artistsAny.([]domain.Artist) {
+			if a.ID == id {
+				name = a.Name
+				break
+			}
+		}
+	}
+
+	// Build response with server-side geocoding (cached for 30 days via h.geocodeSlug)
+	type point struct {
+		Slug string  `json:"slug"`
+		City string  `json:"city"` // pretty label e.g. "Los Angeles, USA"
+		Lat  float64 `json:"lat,omitempty"`
+		Lng  float64 `json:"lng,omitempty"`
+	}
+	points := make([]point, 0, len(up.Locations))
+	for _, slug := range up.Locations {
+		label := service.LocationLabel(slug)
+		lat, lng, err := h.geocodeSlug(ctx, slug)
+		if err != nil {
+			// keep the item (client can fallback), but without coords
+			points = append(points, point{Slug: slug, City: label})
+			continue
+		}
+		points = append(points, point{Slug: slug, City: label, Lat: lat, Lng: lng})
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"id":         id,
+		"name":       name,
+		"points":     points,
+		"updated_at": time.Now().UTC().Format(time.RFC3339),
+	})
+}
+
 // GET /api/v1/dates/explore
 // Query:
 //
@@ -776,6 +858,8 @@ func (h *handlers) APIArtistRelationByID(w http.ResponseWriter, r *http.Request)
 		City  string   `json:"city"`
 		Slug  string   `json:"slug"`
 		Dates []string `json:"dates"`
+		Lat   float64  `json:"lat,omitempty"`
+		Lng   float64  `json:"lng,omitempty"`
 	}
 	mapping := make([]cityMap, 0, len(rel.DatesLocations))
 	for slug, dates := range rel.DatesLocations {
@@ -785,12 +869,19 @@ func (h *handlers) APIArtistRelationByID(w http.ResponseWriter, r *http.Request)
 				iso = append(iso, s)
 			}
 		}
-		// Sort dates desc (most recent first)
 		sort.Slice(iso, func(i, j int) bool { return iso[i] > iso[j] })
+
+		var lat, lng float64
+		if vLat, vLng, err := h.geocodeSlug(ctx, slug); err == nil {
+			lat, lng = vLat, vLng
+		}
+
 		mapping = append(mapping, cityMap{
 			City:  service.LocationLabel(slug),
 			Slug:  slug,
 			Dates: iso,
+			Lat:   lat,
+			Lng:   lng,
 		})
 	}
 	// Sort cities by appearances desc, then A→Z
@@ -818,6 +909,45 @@ func (h *handlers) ArtistsPrefix(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.APIArtistByID(w, r)
+}
+
+// ---- server-side geocode with cache (30 days) ----
+func (h *handlers) geocodeSlug(ctx context.Context, slug string) (float64, float64, error) {
+	key := "geo:" + strings.ToLower(strings.TrimSpace(slug))
+	anyVal, err := h.d.Cache.GetOrLoad(ctx, key, 30*24*time.Hour, func(ctx context.Context) (any, error) {
+		q := service.LocationLabel(slug) // "City, COUNTRY"
+		u := "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + url.QueryEscape(q)
+
+		req, _ := http.NewRequestWithContext(ctx, "GET", u, nil)
+		// Nominatim policy: identify your app
+		req.Header.Set("User-Agent", "groupie-tracker/1.0 (+https://localhost)")
+		resp, err := h.d.Client.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("nominatim: %s", resp.Status)
+		}
+		var items []struct {
+			Lat string `json:"lat"`
+			Lon string `json:"lon"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&items); err != nil {
+			return nil, err
+		}
+		if len(items) == 0 {
+			return nil, fmt.Errorf("not found")
+		}
+		lat, _ := strconv.ParseFloat(items[0].Lat, 64)
+		lng, _ := strconv.ParseFloat(items[0].Lon, 64)
+		return [2]float64{lat, lng}, nil
+	})
+	if err != nil {
+		return 0, 0, err
+	}
+	p := anyVal.([2]float64)
+	return p[0], p[1], nil
 }
 
 func writeOK(w http.ResponseWriter) {
@@ -922,4 +1052,17 @@ func bucketLabel(key, grp string) string {
 	default:
 		return key
 	}
+}
+
+// Works for any .../{resource}/{id} – grabs the last segment if it's an int.
+func extractIDFromTail(path string) (int, bool) {
+	parts := strings.Split(strings.Trim(path, "/"), "/")
+	if len(parts) == 0 {
+		return 0, false
+	}
+	id, err := strconv.Atoi(parts[len(parts)-1])
+	if err != nil {
+		return 0, false
+	}
+	return id, true
 }

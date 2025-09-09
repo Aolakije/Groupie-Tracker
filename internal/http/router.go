@@ -41,6 +41,7 @@ func NewRouter(d Deps) *http.ServeMux {
 	mux.HandleFunc("/api/v1/featured-artists", h.APIFeaturedArtists)
 	mux.HandleFunc("/api/v1/artists", h.APIArtists)
 	mux.HandleFunc("/api/v1/artists/", h.APIArtistRouter) // /api/v1/artists/{id}
+	mux.HandleFunc("/api/v1/locations/", h.APILocationsByID)
 	mux.HandleFunc("/api/v1/dates/explore", h.APIDatesExplore)
 	mux.HandleFunc("/api/v1/locations/explore", h.APILocationsExplore)
 	mux.HandleFunc("/api/v1/lookup/artists-by-date", h.APILookupArtistsByDate)
