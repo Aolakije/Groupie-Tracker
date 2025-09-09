@@ -36,203 +36,267 @@
   </div>
 </div>
 
-<!-- Leaflet JS at the end so DOM exists -->
 <script
-  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-  crossorigin=""
-></script>
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
 
-<script>
-(() => {
-  // ---------- Utilities ----------
-  const $ = (sel, el=document) => el.querySelector(sel);
-  const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+  <script>
+  (() => {
+    // ---------- Utilities ----------
+    const $ = (sel, el=document) => el.querySelector(sel);
+    const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
 
-  // Basic HTML escape for popup content / labels
-  const escapeHtml = (s) => String(s)
-    .replaceAll("&","&amp;")
-    .replaceAll("<","&lt;")
-    .replaceAll(">","&gt;")
-    .replaceAll('"',"&quot;")
-    .replaceAll("'","&#39;");
+    // Basic HTML escape for popup content / labels
+    const escapeHtml = (s) => String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#39;");
 
-  // Query param helpers
-  const getParam = (k) => (new URL(location.href)).searchParams.get(k);
-  const setParam = (k, v) => {
-    const url = new URL(location.href);
-    if (v == null) url.searchParams.delete(k);
-    else url.searchParams.set(k, v);
-    history.replaceState({}, "", url.toString());
-  };
+    // Query param helpers
+    const getParam = (k) => (new URL(location.href)).searchParams.get(k);
+    const setParam = (k, v) => {
+      const url = new URL(location.href);
+      if (v == null) url.searchParams.delete(k);
+      else url.searchParams.set(k, v);
+      history.replaceState({}, "", url.toString());
+    };
 
-  // Toast
-  const showToast = (msg, ms=2500) => {
-    const t = $("#mapToast");
-    t.textContent = msg;
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), ms);
-  };
+    // Toast
+    const showToast = (msg, ms=2500) => {
+      const t = $("#mapToast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), ms);
+    };
 
-  // ---------- Map init ----------
-  const map = L.map("map", {
-    zoomControl: true,
-    worldCopyJump: true,
-  });
+    // ---------- Map initialization with proper sizing ----------
+    let map, tiles, markers;
 
-  // OSM tiles (respect attribution & usage policy for production)
-  const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  });
-  tiles.addTo(map);
+    const initializeMap = () => {
+      const mapContainer = $("#map");
+      
+      // Ensure container exists and has dimensions
+      if (!mapContainer || mapContainer.offsetWidth === 0 || mapContainer.offsetHeight === 0) {
+        console.warn('Map container not ready, retrying in 100ms...');
+        setTimeout(initializeMap, 100);
+        return;
+      }
 
-  // Start with a neutral world view
-  map.setView([0, 0], 2);
-
-  // Recompute map size on viewport changes & when tab becomes visible again
-  const invalidate = () => { try { map.invalidateSize(); } catch (_) {} };
-  window.addEventListener("resize", () => setTimeout(invalidate, 0));
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) setTimeout(invalidate, 0);
-  });
-
-  // A feature group to manage markers & compute bounds
-  const markers = L.featureGroup().addTo(map);
-
-  // ---------- Artists list ----------
-  const listEl = $("#artistsList");
-  const statusEl = $("#sidebarStatus");
-  let selectedArtistId = null;
-  let inflight = null; // AbortController for /locations fetch
-
-  const renderArtists = (items) => {
-    if (!items || !items.length) {
-      listEl.innerHTML = `<p class="empty">No artists found.</p>`;
-      return;
-    }
-    listEl.innerHTML = ""; // clear
-
-    for (const a of items) {
-      const btn = document.createElement("button");
-      btn.className = "artist-row";
-      btn.type = "button";
-      btn.dataset.id = String(a.id);
-      btn.setAttribute("aria-label", `Load locations for ${a.name}`);
-      btn.innerHTML = `
-        <div class="artist-meta">
-          <div class="artist-name">${escapeHtml(a.name)}</div>
-          <div class="artist-sub">${a.creation_year ? ("Since " + a.creation_year) : ""}</div>
-        </div>
-      `;
-      btn.addEventListener("click", () => onSelectArtist(a.id, a.name));
-      listEl.appendChild(btn);
-    }
-    // Highlight if one is preselected via URL
-    if (selectedArtistId) {
-      highlightSelected(selectedArtistId);
-    }
-  };
-
-  const highlightSelected = (id) => {
-    $$(".artist-row").forEach(el => el.classList.toggle("selected", el.dataset.id === String(id)));
-  };
-
-  const loadArtists = async () => {
-    try {
-      statusEl.textContent = "";
-      const url = "/api/v1/artists?size=60"; // adjust size if you want
-      const res = await fetch(url, { headers: { "Accept": "application/json" }});
-      if (!res.ok) throw new Error(`Artists request failed: ${res.status}`);
-      const data = await res.json();
-      renderArtists(data.items || []);
-    } catch (err) {
-      console.error(err);
-      listEl.innerHTML = `<p class="error">Failed to load artists.</p>`;
-      statusEl.textContent = "Network error. Check API.";
-    }
-  };
-
-  // ---------- Selecting an artist ----------
-  const onSelectArtist = async (id, name) => {
-    if (String(id) === String(selectedArtistId)) return;
-
-    // Visual select
-    selectedArtistId = id;
-    highlightSelected(id);
-    setParam("artist", id);
-
-    // Abort any in-flight locations fetch
-    if (inflight) inflight.abort();
-    inflight = new AbortController();
-
-    // UI state
-    statusEl.textContent = `Loading locations for ${name}…`;
-    markers.clearLayers(); // Clear old pins immediately
-
-    try {
-      const res = await fetch(`/api/v1/locations/${id}`, {
-        signal: inflight.signal,
-        headers: { "Accept": "application/json" },
+      console.log('Initializing map with container dimensions:', {
+        width: mapContainer.offsetWidth,
+        height: mapContainer.offsetHeight
       });
-      if (!res.ok) throw new Error(`Locations request failed: ${res.status}`);
-      const payload = await res.json();
 
-      drawLocations(payload);
-      statusEl.textContent = `${name}: ${payload.points?.length || 0} location(s)`;
-    } catch (err) {
-      if (err.name === "AbortError") return; // user clicked another artist quickly
-      console.error(err);
-      statusEl.textContent = "Failed to load locations.";
-      showToast("Couldn’t load locations. Please try again.");
-      // Keep world view; no crash.
-    }
-  };
+      map = L.map("map", {
+        zoomControl: true,
+        worldCopyJump: true,
+      });
 
-  // ---------- Draw markers & fit bounds ----------
-const drawLocations = (payload) => {
-  markers.clearLayers();
+      // OSM tiles
+      tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      });
+      tiles.addTo(map);
 
-  const artistName = payload?.name || "Artist";
-  const coords = [];
+      // Start with a neutral world view
+      map.setView([0, 0], 2);
 
-  for (const p of (payload.points || [])) {
-    const lat = Number(p.lat), lng = Number(p.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+      // A feature group to manage markers & compute bounds
+      markers = L.featureGroup().addTo(map);
 
-    const m = L.marker([lat, lng]);
-    const city = p.city ? escapeHtml(p.city) : "Unknown location";
-    m.bindPopup(`<strong>${escapeHtml(artistName)}</strong><br>${city}`);
-    m.addTo(markers);
-    coords.push([lat, lng]);
-  }
+      // Force initial size calculation after a short delay
+      setTimeout(() => {
+        map.invalidateSize();
+        console.log('Map initialized and size invalidated');
+      }, 100);
 
-  if (coords.length > 0) {
-    // Nice padding so pins aren’t glued to edges
-    const bounds = L.latLngBounds(coords);
-    map.fitBounds(bounds, { padding: [30, 30], maxZoom: 7 });
-  } else {
-    map.setView([0, 0], 2);
-    showToast("No mappable coordinates for this artist.");
-  }
-  
-  // This is the key fix for when the map's container is resized/becomes visible
-  map.invalidateSize(); 
-};
+      // Recompute map size on viewport changes & when tab becomes visible again
+      const invalidate = () => { 
+        try { 
+          map.invalidateSize();
+          console.log('Map size invalidated due to resize/visibility change');
+        } catch (e) {
+          console.warn('Error invalidating map size:', e);
+        } 
+      };
 
-  // ---------- Bootstrap on page load ----------
-  (async () => {
-    await loadArtists();
+      window.addEventListener("resize", () => setTimeout(invalidate, 50));
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) setTimeout(invalidate, 100);
+      });
 
-    // If URL has ?artist=ID, auto-load it; else do nothing (map stays world view)
-    const pre = getParam("artist");
-    if (pre) {
-      // Try to find name for nicer status (fallback to ID)
-      const row = $(`.artist-row[data-id="${pre}"]`);
-      const name = row ? row.querySelector(".artist-name")?.textContent?.trim() : `Artist ${pre}`;
-      onSelectArtist(pre, name || `Artist ${pre}`);
-    }
+      // Initialize other components after map is ready
+      initializeArtistsList();
+    };
+
+    // ---------- Artists list ----------
+    const listEl = $("#artistsList");
+    const statusEl = $("#sidebarStatus");
+    let selectedArtistId = null;
+    let inflight = null; // AbortController for /locations fetch
+
+    const renderArtists = (items) => {
+      if (!items || !items.length) {
+        listEl.innerHTML = `<p class="empty">No artists found.</p>`;
+        return;
+      }
+      listEl.innerHTML = ""; // clear
+
+      for (const a of items) {
+        const btn = document.createElement("button");
+        btn.className = "artist-row";
+        btn.type = "button";
+        btn.dataset.id = String(a.id);
+        btn.setAttribute("aria-label", `Load locations for ${a.name}`);
+        btn.innerHTML = `
+          <div class="artist-meta">
+            <div class="artist-name">${escapeHtml(a.name)}</div>
+            <div class="artist-sub">${a.creation_year ? ("Since " + a.creation_year) : ""}</div>
+          </div>
+        `;
+        btn.addEventListener("click", () => onSelectArtist(a.id, a.name));
+        listEl.appendChild(btn);
+      }
+      // Highlight if one is preselected via URL
+      if (selectedArtistId) {
+        highlightSelected(selectedArtistId);
+      }
+    };
+
+    const highlightSelected = (id) => {
+      $$(".artist-row").forEach(el => el.classList.toggle("selected", el.dataset.id === String(id)));
+    };
+
+    const loadArtists = async () => {
+      try {
+        statusEl.textContent = "";
+        const url = "/api/v1/artists?size=60";
+        const res = await fetch(url, { headers: { "Accept": "application/json" }});
+        if (!res.ok) throw new Error(`Artists request failed: ${res.status}`);
+        const data = await res.json();
+        renderArtists(data.items || []);
+      } catch (err) {
+        console.error(err);
+        listEl.innerHTML = `<p class="error">Failed to load artists.</p>`;
+        statusEl.textContent = "Network error. Check API.";
+      }
+    };
+
+    // ---------- Selecting an artist ----------
+    const onSelectArtist = async (id, name) => {
+      if (String(id) === String(selectedArtistId)) return;
+
+      // Visual select
+      selectedArtistId = id;
+      highlightSelected(id);
+      setParam("artist", id);
+
+      // Abort any in-flight locations fetch
+      if (inflight) inflight.abort();
+      inflight = new AbortController();
+
+      // UI state
+      statusEl.textContent = `Loading locations for ${name}…`;
+      if (markers) markers.clearLayers(); // Clear old pins immediately
+
+      try {
+        const res = await fetch(`/api/v1/locations/${id}`, {
+          signal: inflight.signal,
+          headers: { "Accept": "application/json" },
+        });
+        if (!res.ok) throw new Error(`Locations request failed: ${res.status}`);
+        const payload = await res.json();
+
+        drawLocations(payload);
+        statusEl.textContent = `${name}: ${payload.points?.length || 0} location(s)`;
+      } catch (err) {
+        if (err.name === "AbortError") return; // user clicked another artist quickly
+        console.error(err);
+        statusEl.textContent = "Failed to load locations.";
+        showToast("Couldn't load locations. Please try again.");
+      }
+    };
+
+    // ---------- Draw markers & fit bounds ----------
+    const drawLocations = (payload) => {
+      if (!markers || !map) {
+        console.warn('Map not ready for drawing locations');
+        return;
+      }
+
+      markers.clearLayers();
+
+      const artistName = payload?.name || "Artist";
+      const coords = [];
+
+      for (const p of (payload.points || [])) {
+        const lat = Number(p.lat), lng = Number(p.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+        const m = L.marker([lat, lng]);
+        const city = p.city ? escapeHtml(p.city) : "Unknown location";
+        m.bindPopup(`<strong>${escapeHtml(artistName)}</strong><br>${city}`);
+        m.addTo(markers);
+        coords.push([lat, lng]);
+      }
+
+      // Ensure map size is correct before fitting bounds
+      map.invalidateSize();
+
+      if (coords.length > 0) {
+        // Small delay to ensure invalidateSize has taken effect
+        setTimeout(() => {
+          const bounds = L.latLngBounds(coords);
+          map.fitBounds(bounds, { padding: [30, 30], maxZoom: 7 });
+          
+          // Final size check after fitBounds
+          setTimeout(() => map.invalidateSize(), 100);
+        }, 50);
+      } else {
+        setTimeout(() => {
+          map.setView([0, 0], 2);
+          map.invalidateSize();
+        }, 50);
+        showToast("No mappable coordinates for this artist.");
+      }
+    };
+
+    // ---------- Initialize artists list ----------
+    const initializeArtistsList = async () => {
+      await loadArtists();
+
+      // If URL has ?artist=ID, auto-load it
+      const pre = getParam("artist");
+      if (pre) {
+        const row = $(`.artist-row[data-id="${pre}"]`);
+        const name = row ? row.querySelector(".artist-name")?.textContent?.trim() : `Artist ${pre}`;
+        onSelectArtist(pre, name || `Artist ${pre}`);
+      }
+    };
+
+    // ---------- Bootstrap on page load ----------
+    const initialize = async () => {
+      // Wait for DOM to be fully ready
+      if (document.readyState === 'loading') {
+        await new Promise(resolve => {
+          document.addEventListener('DOMContentLoaded', resolve);
+        });
+      }
+
+      // Additional small delay to ensure CSS is fully applied
+      await new Promise(resolve => setTimeout(resolve, 50));
+
+      // Initialize map first
+      initializeMap();
+    };
+
+    // Start initialization
+    initialize();
   })();
-})();
-</script>
+  </script>
 {{- end }}
