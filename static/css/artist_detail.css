@@ -1,0 +1,536 @@
+/* Base — reuse your gradient + container rhythm */
+* {
+    box-sizing:border-box
+}
+
+html,body {
+    height:100%
+}
+
+@font-face {
+    font-family: 'Anurati';
+    src: url('../Fonts/Anurati.otf') format('opentype')
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(110deg,#000e1b,#101820 45%,#d6ed17);
+    color: #fff;
+    margin: 0;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px
+}
+
+/* Links / buttons / chips (matches your list page) */
+a {
+    color: #cfe9ff
+}
+
+.btn {
+    appearance: none;
+    border: 2px solid #d6ed17;
+    background: #101820;
+    color: #d6ed17;
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.2);
+    text-transform: uppercase;
+    font-size: 0.95rem
+}
+
+.btn:hover {
+    background: #d6ed17;
+    color: #101820;
+    transform: translateY(-1px)
+}
+
+.btn[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed
+}
+
+.btn-ghost {
+    border: 1px solid rgba(214,237,23,.6);
+    background: transparent;
+    color: #d6ed17;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer
+}
+
+.btn-ghost.sm{
+    padding: 6px 10px;
+    font-size: 0.8rem
+}
+
+.chip {
+  background: rgba(2,2,2,.25);
+  border: 1px solid rgba(214,237,23,.35);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: #cfd6dc
+}
+
+/* ---------- HERO ---------- */
+.hero{
+    padding: 32px 0 16px
+}
+
+.back-link{
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #cbd5e1;
+    text-decoration: none
+}
+
+.back-link:hover{
+    color: #fff
+}
+
+.hero-grid{
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 24px;
+    align-items: center
+}
+
+.hero-ring {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    border-radius: 9999px;
+    padding: 8px;
+    background:
+        radial-gradient(110px 110px at 50% 50%, #101820 40%, transparent 41%),
+        conic-gradient(from 180deg, #d6ed17, #000e1b 40%, #101820 60%, #d6ed17);
+    box-shadow:0 10px 28px rgba(0,0,0,.35);
+}
+
+.hero-ring img {
+    position: absolute;
+    inset: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.85);
+    background: #0b1520;
+}
+
+.artist-name {
+    font-family: 'Anurati',sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.5px;
+    margin: 0 0 6px
+}
+
+.teaser {
+    color: #cbd5e1;
+    margin: 6px 0 12px;
+    line-height: 1.5
+}
+
+.chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0 16px
+}
+
+.hero-ctas{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap
+}
+
+/* ---------- Subnav (sticky) ---------- */
+.subnav{
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+    background: rgba(16,24,32,.7);
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    margin-top: 14px
+}
+
+.subnav-inner{
+    display: flex;
+    gap: 18px;
+    padding: 10px 0;
+    align-items: center
+}
+
+.subnav-link{
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 6px 8px;
+    border-radius: 8px
+}
+
+.subnav-link:hover{
+    color: #fff
+}
+
+.subnav-link.is-active {
+    background: rgba(214,237,23,.18);
+    color: #fff
+}
+
+/* ---------- Sections & cards ---------- */
+.section{
+    padding: 28px 0
+}
+
+.section-contrast{
+    background: rgba(0,0,0,.15);
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-bottom: 1px solid rgba(255,255,255,.08)
+}
+
+.section-title{
+    font-family: 'Anurati',sans-serif;
+    font-size: 1.4rem;
+    margin: 0 0 14px
+}
+
+.card {
+    background: rgba(0,0,0,.22);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    padding: 14px;
+}
+
+.card-title {
+    font-weight :800;
+    color: #d6ed17;
+    margin-bottom: 10px
+}
+
+.card-actions{
+    margin-top: 12px
+}
+
+/* Overview layout */
+.overview-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px
+}
+
+.facts{
+    display: grid;
+    gap: 10px
+}
+
+.fact{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px dashed rgba(255,255,255,.15);
+    padding: 6px 2px
+}
+
+.fact span{
+    color:  #cbd5e1
+}
+
+/* Highlights list */
+.hl-list {
+    list-style: disc;
+    margin-left: 18px;
+    padding-left: 6px
+}
+
+.hl-list li{
+    margin: 6px 0
+}
+
+/* ---------- Touring ---------- */
+.timeline {
+    margin:8px 0 18px
+}
+
+.timeline-head{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    color: #cbd5e1
+}
+
+.year-bars {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    height: 140px
+}
+
+.year-bar {
+    flex: 0 0 18px;
+    background: #d6ed17;
+    border-radius: 6px 6px 0 0;
+    position: relative;
+    opacity: 0.85
+}
+
+.year-bar .lbl {
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: #cbd5e1
+}
+
+.cities .cities-list{
+    display: grid;
+    gap: 10px
+}
+
+.city-row {
+    display :flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px dashed rgba(255,255,255,.15);
+    padding: 8px 2px
+}
+
+.city-row .name { 
+    font-weight:700;
+    color: #d6ed17
+}
+
+.muted{
+    color: #cbd5e1;
+    opacity: 0.9
+}
+
+/* ---------- Discog & hits ---------- */
+.genres-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.genre {
+    border: 1px solid rgba(214,237,23,.35);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem
+}
+
+.songs-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 10px;
+    margin-top: 10px
+}
+
+.song {
+    background: rgba(0,0,0,.25);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    padding: 10px
+}
+
+.song .ttl {
+    font-weight: 700
+}
+
+.teaser-text {
+    margin-top: 12px;
+    color: #cbd5e1;
+    line-height: 1.6
+}
+
+/* ---------- Members ---------- */
+.members-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.member {
+    background: rgba(0,0,0,.25);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 999px;
+    padding: 6px 10px
+}
+
+/* ---------- Insights ---------- */
+.insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+    gap: 14px
+}
+
+/* ---------- Skeletons (simple) ---------- */
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background: rgba(255,255,255,.12);
+    border-radius: 8px
+}
+
+.sk-line {
+    height: 14px
+}
+
+.sk-bar {
+    height: 100px
+}
+
+.skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+    transform: translateX(-100%);
+    animation: shine 1.2s infinite
+}
+
+@keyframes shine {
+    to {
+        transform: translateX(100%)
+    }
+}
+
+/* ---------- Debug pre ---------- */
+.debug-pre {
+    white-space: pre-wrap;
+    background: rgba(0,0,0,.2);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 8px;
+    padding: 10px
+}
+
+/* ---------- Modal (reuse your look) ---------- */
+.no-scroll {
+    overflow: hidden
+}
+
+#modalRoot {
+    position: fixed;
+    inset: 0;
+    z-index: 9999
+}
+
+#modalRoot:empty {
+    display: none
+}
+
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.55)
+}
+
+.modal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    width: min(900px,92vw);
+    max-height: 85vh;
+    overflow: auto;
+    background: linear-gradient(110deg,#000e1b,#101820 45%,#d6ed17);
+    border: 1px solid rgba(255,255,255,.2);border-radius:16px;color:#fff;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4)
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.2)
+}
+
+.modal-title {
+    font-family: 'Anurati', sans-serif
+}
+
+.modal-close {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-size: 1.2rem; cursor: pointer
+}
+
+.modal-body {
+    padding: 12px 14px
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 920px) 
+{
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap :14px
+    }
+    .hero-media {
+        order: 0;
+        display: flex;
+        justify-content: center
+    }
+    .hero-meta {
+        order: 1
+    }
+    .overview-grid {
+        grid-template-columns:
+        1fr
+    }
+}
+
+.chip.sm { padding: 4px 10px; font-size: 12px; border-radius: 999px; }
+.bullets { margin-top: 6px; padding-left: 18px; line-height: 1.55; color: #cbd5e1; }
+.bullets li { margin: 6px 0; }
+.bullets strong { color: #e6f0ff; }
+/* ---- Insights: Seasonality (responsive) ---- */
+.seasonality-head {
+  margin-top: 6px;
+  margin-bottom: 6px;
+  color: #cbd5e1;
+}
+.seasonality-head strong { color: #e6f0ff; }
+
+/* 12 equal columns, always fit inside the card */
+.seasonality-bars {
+  height: 150px;
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;       /* put bars on the baseline */
+  column-gap: 8px;        /* space between bars */
+  padding: 2px 2px 0;     /* tiny inner padding so borders don't touch edges */
+}
+
+/* each bar fills its grid cell width; height is inline style % */
+.seasonality-bars .bar {
+  min-height: 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(214,237,23,.5);
+  background: linear-gradient(180deg, rgba(214,237,23,.9), rgba(214,237,23,.35));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* month letter inside bar, anchored at bottom */
+.seasonality-bars .bar .m {
+  font-size: 10px;
+  color: #081018;
+  margin-bottom: 2px;
+}

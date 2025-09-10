@@ -1,5 +1,17 @@
-import { state, dom, $ } from './state.js';
+import { state, dom } from './state.js';
 import { fetchRelationFor } from './api.js';
+
+export function decadeToRange(d) {
+  switch (d) {
+    case '1970s': return { min: 1970, max: 1979 };
+    case '1980s': return { min: 1980, max: 1989 };
+    case '1990s': return { min: 1990, max: 1999 };
+    case '2000s': return { min: 2000, max: 2009 };
+    case '2010s': return { min: 2010, max: 2019 };
+    case '2020s': return { min: 2020, max: 2029 };
+    default:      return { min: null, max: null };
+  }
+}
 
 export function tileHTML(a) {
   return `
@@ -40,7 +52,9 @@ export function updateResultsCount() {
 export function updatePager() {
   const more = state.allArtists.length < state.total;
   if (!more) {
-    dom.$pager.innerHTML = state.allArtists.length ? '<div class="pager-end">End of results</div>' : '';
+    dom.$pager.innerHTML = state.allArtists.length
+      ? '<div class="pager-end">End of results</div>'
+      : '';
     return;
   }
   dom.$pager.innerHTML = `
@@ -72,7 +86,6 @@ function getObserver() {
 }
 
 export function observeTile(id) {
-  // observe the circle; add a helper div with the id to observe
   const marker = document.createElement('div');
   marker.setAttribute('data-artist-id', String(id));
   marker.style.height = '1px'; marker.style.width = '1px'; marker.style.opacity = '0';
@@ -87,18 +100,13 @@ export function wireOverlayClicks() {
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.tile-hover .btn-ghost.sm');
     if (!btn) return;
-
     e.preventDefault();
     const id = btn.getAttribute('data-id');
     const action = btn.getAttribute('data-action');
-
-    // Send users to the page already scoped to that artist
     const href =
       action === 'locations' ? `/locations?artist=${id}` :
-      action === 'dates'     ? `/dates?artist=${id}` :     // or `/artist/${id}#dates` until you wire dates
+      action === 'dates'     ? `/dates?artist=${id}` :
                                `/relation?artist=${id}`;
-
     window.location.assign(href);
   });
 }
-
