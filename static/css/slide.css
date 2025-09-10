@@ -61,9 +61,6 @@ body{
     border-color: rgba(255, 107, 107, 0.3);
 }
 
-/* radios */
-input[type="radio"]{ display:none; }
-
 /* KEEP: Working slideshow container from new CSS */
 .slideshow-container{
   display: grid;
@@ -285,7 +282,7 @@ input[type="radio"]{ display:none; }
   z-index: 10;
 }
 
-.nav-label{
+/* .nav-label{
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -299,7 +296,7 @@ input[type="radio"]{ display:none; }
 .nav-label:hover{
   transform: scale(1.1);
   background:rgba(255, 255, 255, 0.75);
-}
+} */
 
 .progress-bar{
   position: absolute;
