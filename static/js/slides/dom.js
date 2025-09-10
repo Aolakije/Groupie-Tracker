@@ -1,18 +1,6 @@
 import { $container, $track, $dots, $preview } from './elements.js';
 import { fmtDate, formatMembers } from './helpers.js';
 
-export function createRadios(n) {
-    document.querySelectorAll('#slideshowContainer input[type="radio"][name="slide"]').forEach(el => el.remove());
-    for (let i = 0; i < n; i++) {
-        const input = document.createElement('input');
-        input.type = 'radio';
-        input.name = 'slide';
-        input.id = `slide${i+1}`;
-        if (i === 0) input.checked = true;
-        $container().prepend(input);
-    }
-}
-
 export function createSlides(items) {
     const track = $track();
     track.innerHTML = '';
@@ -79,18 +67,18 @@ export function createSlides(items) {
     track.appendChild(build(items[0], 0));
 }
 
-export function createDots(n, onClick) {
-    const dots = $dots();
-    dots.innerHTML = '';
-    for (let i = 0; i < n; i++) {
-        const lab = document.createElement('button');
-        lab.className = 'nav-label';
-        lab.type = 'button';
-        lab.setAttribute('aria-label', `Go to slide ${i+1}`);
-        lab.addEventListener('click', () => onClick(i));
-        dots.appendChild(lab);
-    }
-}
+// export function createDots(n, onClick) {
+//     const dots = $dots();
+//     dots.innerHTML = '';
+//     for (let i = 0; i < n; i++) {
+//         const lab = document.createElement('button');
+//         lab.className = 'nav-label';
+//         lab.type = 'button';
+//         lab.setAttribute('aria-label', `Go to slide ${i+1}`);
+//         lab.addEventListener('click', () => onClick(i));
+//         dots.appendChild(lab);
+//     }
+// }
 
 export function createPreviews(items, onClick) {
     const host = $preview();
