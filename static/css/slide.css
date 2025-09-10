@@ -334,7 +334,7 @@ input[type="radio"]{ display:none; }
   pointer-events: auto;
 }
 
-/* Three-Card Layout States - Back to Original Clean Style */
+/* Three-Card Layout States - Back to Original used for static html before back */
 .preview-slide {
   position: absolute;
   top: 50%;
