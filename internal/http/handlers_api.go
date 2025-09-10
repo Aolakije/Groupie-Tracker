@@ -124,11 +124,20 @@ func (h *handlers) APIArtists(w http.ResponseWriter, r *http.Request) {
 	}
 	artists := artistsAny.([]domain.Artist)
 
-	// Params
+	// --- NEW params (keep existing) ---
 	q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("query")))
 	yearMin := parseIntOr(r.URL.Query().Get("year_min"), -1)
 	yearMax := parseIntOr(r.URL.Query().Get("year_max"), -1)
 	membersEq := parseIntOr(r.URL.Query().Get("members"), -1)
+
+	// NEW: relations-aware filters
+	idEq := parseIntOr(r.URL.Query().Get("id"), -1)
+	city := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("city")))       // city slug e.g. "los_angeles-usa"
+	country := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("country"))) // country slug e.g. "usa"
+	concertYear := parseIntOr(r.URL.Query().Get("concert_year"), -1)
+	hasConcerts := parseBoolish(r.URL.Query().Get("has_concerts"))
+
+	// paging (unchanged)
 	page := parseIntOr(r.URL.Query().Get("page"), 1)
 	size := parseIntOr(r.URL.Query().Get("size"), 24)
 	if size < 1 {
@@ -141,9 +150,16 @@ func (h *handlers) APIArtists(w http.ResponseWriter, r *http.Request) {
 		page = 1
 	}
 
+	// optional: reject conflicting location filters
+	if city != "" && country != "" {
+		writeError(w, http.StatusBadRequest, "BAD_REQUEST", "provide at most one of: city or country")
+		return
+	}
+
 	// Filter
 	filtered := make([]domain.Artist, 0, len(artists))
 	for _, a := range artists {
+		// existing attribute filters
 		if q != "" && !strings.Contains(strings.ToLower(a.Name), q) {
 			continue
 		}
@@ -156,10 +172,82 @@ func (h *handlers) APIArtists(w http.ResponseWriter, r *http.Request) {
 		if membersEq >= 0 && len(a.Members) != membersEq {
 			continue
 		}
+		// NEW: id filter
+		if idEq >= 0 && a.ID != idEq {
+			continue
+		}
+
+		// If any relations-aware filters are present, load relation once (cached)
+		if city != "" || country != "" || concertYear >= 0 || hasConcerts {
+			key := fmt.Sprintf("artist:%d:relation", a.ID)
+			relAny, relErr := h.d.Cache.GetOrLoad(ctx, key, h.d.CacheTTL, func(ctx context.Context) (any, error) {
+				return fetch.GetArtistRelation(ctx, h.d.Client, a.ID)
+			})
+			if relErr != nil || relAny == nil {
+				// If we can't load relation and the user asked for relations-based filtering, skip
+				continue
+			}
+			rel := relAny.(domain.ArtistRelation)
+
+			// has_concerts
+			if hasConcerts && len(rel.DatesLocations) == 0 {
+				continue
+			}
+
+			// city filter
+			if city != "" {
+				foundCity := false
+				for slug := range rel.DatesLocations {
+					if strings.ToLower(slug) == city {
+						foundCity = true
+						break
+					}
+				}
+				if !foundCity {
+					continue
+				}
+			}
+
+			// country filter
+			if country != "" {
+				foundCountry := false
+				for slug := range rel.DatesLocations {
+					parts := strings.Split(slug, "-")
+					if len(parts) >= 2 && strings.ToLower(parts[len(parts)-1]) == country {
+						foundCountry = true
+						break
+					}
+				}
+				if !foundCountry {
+					continue
+				}
+			}
+
+			// concert_year filter
+			if concertYear >= 0 {
+				matchYear := false
+				yStr := fmt.Sprintf("%04d", concertYear)
+				for _, raws := range rel.DatesLocations {
+					for _, raw := range raws {
+						if iso, err := service.NormalizeDate(raw); err == nil && len(iso) >= 4 && iso[:4] == yStr {
+							matchYear = true
+							break
+						}
+					}
+					if matchYear {
+						break
+					}
+				}
+				if !matchYear {
+					continue
+				}
+			}
+		}
+
 		filtered = append(filtered, a)
 	}
 
-	// Sort A→Z by name (case-insensitive)
+	// Sort A→Z by name
 	sort.SliceStable(filtered, func(i, j int) bool {
 		return strings.ToLower(filtered[i].Name) < strings.ToLower(filtered[j].Name)
 	})
@@ -950,6 +1038,54 @@ func (h *handlers) geocodeSlug(ctx context.Context, slug string) (float64, float
 	return p[0], p[1], nil
 }
 
+// GET /api/v1/lookup/artist-names?query=so&limit=20
+func (h *handlers) APILookupArtistNames(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("query")))
+	limit := parseIntOr(r.URL.Query().Get("limit"), 20)
+	if limit < 1 {
+		limit = 1
+	}
+	if limit > 50 {
+		limit = 50
+	}
+
+	artistsAny, err := h.d.Cache.GetOrLoad(ctx, "artists:list", h.d.CacheTTL, func(ctx context.Context) (any, error) {
+		return fetch.GetArtists(ctx, h.d.Client)
+	})
+	if err != nil {
+		writeError(w, http.StatusBadGateway, "UPSTREAM_BAD_RESPONSE", err.Error())
+		return
+	}
+	artists := artistsAny.([]domain.Artist)
+
+	type item struct {
+		ID   int    `json:"id"`
+		Name string `json:"name"`
+	}
+	out := make([]item, 0, limit)
+
+	// simple substring match; A→Z
+	sort.Slice(artists, func(i, j int) bool {
+		return strings.ToLower(artists[i].Name) < strings.ToLower(artists[j].Name)
+	})
+	for _, a := range artists {
+		if q == "" || strings.Contains(strings.ToLower(a.Name), q) {
+			out = append(out, item{ID: a.ID, Name: a.Name})
+			if len(out) >= limit {
+				break
+			}
+		}
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"items":      out,
+		"updated_at": time.Now().UTC().Format(time.RFC3339),
+	})
+}
+
 func writeOK(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]any{"ok": true})
@@ -1065,4 +1201,13 @@ func extractIDFromTail(path string) (int, bool) {
 		return 0, false
 	}
 	return id, true
+}
+
+func parseBoolish(s string) bool {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "1", "true", "yes", "y", "on":
+		return true
+	default:
+		return false
+	}
 }
