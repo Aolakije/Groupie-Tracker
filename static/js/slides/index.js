@@ -1,6 +1,6 @@
 import { $loading, $error, $container, $grid } from './elements.js';
 import { fetchFeatured, warmImages } from './data.js';
-import { createRadios, createSlides, createDots, createPreviews } from './dom.js';
+import { createSlides, createPreviews } from './dom.js';
 import { initCarousel } from './carousel.js';
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -18,11 +18,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     await warmImages(artists);
 
     // Build DOM
-    createRadios(artists.length);
     createSlides(artists);
     // pass goTo handler later
     const API = initCarousel(artists);           // { goTo, updatePreviewClasses, ... }
-    createDots(artists.length, API.goTo);
+    // createDots(artists.length, API.goTo);
     createPreviews(artists, API.goTo);
     // ensure preview tiles have the proper classes before we reveal the UI
     API.updatePreviewClasses();
