@@ -32,11 +32,6 @@ function updatePreviewClasses() {
     });
 }
 
-function syncRadio() {
-    const radio = document.getElementById(`slide${current+1}`);
-    if (radio && !radio.checked) radio.checked = true;
-}
-
 function goTo(i) {
     if (!artists.length) return;
     const n = artists.length;
@@ -54,7 +49,6 @@ function goTo(i) {
 
     updateProgress();
     updatePreviewClasses();
-    syncRadio();
     restartAuto();
 }
 
@@ -65,7 +59,6 @@ function next() {
     applyTransform();
     updateProgress();
     updatePreviewClasses();
-    syncRadio();
     restartAuto();
 }
 
@@ -76,7 +69,6 @@ function prev() {
     applyTransform();
     updateProgress();
     updatePreviewClasses();
-    syncRadio();
     restartAuto();
 }
 
