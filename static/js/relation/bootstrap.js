@@ -42,6 +42,36 @@ export async function loadPage({ reset = false } = {}) {
   }
 }
 
+async function seedArtistFromURL() {
+  const url = new URL(location.href);
+  const val = url.searchParams.get('artist');
+  if (!val) return;
+
+  // number → exact ID; text → name query
+  if (/^\d+$/.test(val)) {
+    state.filter_id = parseInt(val, 10);
+    try {
+      const info = await api(`/api/v1/artists/${state.filter_id}`);
+      const name = info?.name || '';
+      document.getElementById('nameInput').value = name;   // show the name in the input
+    } catch {
+      // if fetch fails, fall back to plain id filter
+    }
+  } else {
+    state.filter_query = decodeURIComponent(val);
+    document.getElementById('nameInput').value = state.filter_query;
+  }
+}
+
+async function maybeAutoOpenModal() {
+  const url = new URL(location.href);
+  if (url.searchParams.get('open') !== 'relations') return;
+  if (!state.filter_id) return;
+
+  await fetchRelationFor(state.filter_id);
+  openRelationsModal(state.filter_id);
+}
+
 /* ========= Events ========= */
 // decade select → set bounds & reset
 $('yearSelect').addEventListener('change', () => {
@@ -56,7 +86,15 @@ let nameDebounce;
 $nameInput.addEventListener('input', () => {
   state.filter_id = null; state.filter_query = $nameInput.value.trim();
   clearTimeout(nameDebounce);
-  if (!state.filter_query) { $nameSuggest.hidden = true; loadPage({ reset: true }); return; }
+  if (!state.filter_query) {
+    $nameSuggest.hidden = true; 
+    const url = new URL(location.href);
+    url.searchParams.delete('artist');
+    history.replaceState(null, '', url);
+    loadPage({ reset: true });
+    return;
+  }
+
   nameDebounce = setTimeout(async () => {
     try {
       const res = await api(`/api/v1/lookup/artist-names?query=${encodeURIComponent(state.filter_query)}&limit=20`);
@@ -69,8 +107,13 @@ $nameInput.addEventListener('input', () => {
 });
 $nameSuggest.addEventListener('click', (e) => {
   const it = e.target.closest('.suggest-item'); if (!it) return;
-  state.filter_id = parseInt(it.getAttribute('data-id'), 10); state.filter_query = "";
-  $nameInput.value = it.textContent; $nameSuggest.hidden = true;
+  state.filter_id = parseInt(it.getAttribute('data-id'), 10);
+  state.filter_query = "";
+  $nameInput.value = it.textContent;
+  $nameSuggest.hidden = true;
+  const url = new URL(location.href);
+  url.searchParams.set('artist', String(state.filter_id));
+  history.replaceState(null, '', url);
   loadPage({ reset: true });
 });
 
@@ -184,5 +227,7 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideMembersP
 (async function init() {
   dom.$loading.style.display = 'block';
   await prefetchFilters();
+  await seedArtistFromURL();
   await loadPage({ reset: true });
+  await maybeAutoOpenModal();
 })();

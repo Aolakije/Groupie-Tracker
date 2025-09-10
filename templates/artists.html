@@ -1,8 +1,30 @@
 {{ define "artists" -}}
   {{ template "layout" . }}
 {{- end }}
+
+{{ define "head_extra" -}}
+<link rel="stylesheet" href="/static/css/artists.css">
+<script type="module" src="/static/js/artists/bootstrap.js"></script>
+{{- end }}
+
 {{ define "content" -}}
-  <h1>{{ .Title }}</h1>
-  <p>Client will fetch <code>/api/v1/artists</code> and render cards here.</p>
-  <div id="artists-list" data-endpoint="/api/v1/artists"></div>
+<div class="container">
+  <div class="header">
+    <h1>Artists</h1>
+  </div>
+
+  <!-- STATUS -->
+  <div id="loading" class="loading" style="display:none;">
+    <div class="spinner"></div>
+    Loading artists…
+  </div>
+  <div id="error" class="error" style="display:none;"></div>
+  <div id="resultsCount" class="results-count" style="display:none;"></div>
+
+  <!-- GRID (circular tiles) -->
+  <div id="artistsTiles" class="artist-tiles-grid"></div>
+
+  <!-- PAGER -->
+  <div id="pager" class="pager"></div>
+</div>
 {{- end }}
