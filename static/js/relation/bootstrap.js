@@ -1,4 +1,3 @@
-// static/js/relation/bootstrap.js
 import { state, dom, $ } from './state.js';
 import { api, prefetchFilters, fetchArtistsPageWithFilters, fetchRelationFor, fetchArtistDetails } from './api.js';
 import {

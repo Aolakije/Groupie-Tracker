@@ -13,6 +13,73 @@
     <h1>Artists</h1>
   </div>
 
+  <!-- FILTER BAR -->
+  <div class="controls is-collapsed" id="filtersContainer">
+    <div class="filters-toolbar">
+      <button id="toggleFilters" class="btn btn-ghost" type="button">Hide filters</button>
+    </div>
+    <div class="filters-grid" id="filtersGrid">
+      <!-- Artist name (type-ahead) -->
+      <div class="fctl">
+        <label class="fctl-label" for="nameInput">Artist</label>
+        <input id="nameInput" class="fctl-input" type="text" placeholder="Search artists…" autocomplete="off">
+        <div id="nameSuggest" class="suggest-box" hidden></div>
+      </div>
+
+      <!-- Members (=) -->
+      <div class="fctl">
+        <label class="fctl-label" for="membersEq">Members</label>
+        <select id="membersEq" class="fctl-input">
+          <option value="">Any</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+        </select>
+      </div>
+
+      <!-- Formation decade (your original control) -->
+      <div class="fctl">
+        <label class="fctl-label" for="yearSelect">Started In</label>
+        <select id="yearSelect" class="fctl-input">
+          <option value="">All Years</option>
+          <option value="1970s">1970s</option>
+          <option value="1980s">1980s</option>
+          <option value="1990s">1990s</option>
+          <option value="2000s">2000s</option>
+          <option value="2010s">2010s</option>
+          <option value="2020s">2020s</option>
+        </select>
+      </div>
+
+      <!-- Concert year (filled from /api/v1/dates/explore?group=year) -->
+      <div class="fctl">
+        <label class="fctl-label" for="concertYear">Concert year</label>
+        <select id="concertYear" class="fctl-input">
+          <option value="">Any</option>
+        </select>
+      </div>
+
+      <!-- Location (City / Country) with type-ahead -->
+      <div class="fctl">
+        <label class="fctl-label">Location</label>
+        <div class="loc-mode">
+          <label><input type="radio" name="locMode" value="city" checked> City</label>
+          <label><input type="radio" name="locMode" value="country"> Country</label>
+        </div>
+        <input id="locInput" class="fctl-input" type="text" placeholder="Type to search…" autocomplete="off">
+        <div id="locSuggest" class="suggest-box" hidden></div>
+      </div>
+
+      <!-- Toggles + Reset -->
+      <div class="fctl fctl-inline">
+        <label class="switch">
+          <input id="hasConcerts" type="checkbox">
+          <span>Has concerts</span>
+        </label>
+        <button id="resetFilters" class="btn btn-reset" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+
   <!-- STATUS -->
   <div id="loading" class="loading" style="display:none;">
     <div class="spinner"></div>

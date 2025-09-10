@@ -347,7 +347,7 @@ body{
 }
 
 .preview-slide.prev {
-  left: 0px;
+  left: 20px;
   width: 120px;
   height: 160px;
   transform: translateY(-50%) scale(1);
@@ -358,7 +358,7 @@ body{
 
 .preview-slide.active {
   left: 140px;
-  width: 210px;
+  width: 200px;
   height: 270px;
   transform: translateY(-50%) scale(1);
   opacity: 1;
@@ -371,7 +371,7 @@ body{
 }
 
 .preview-slide.next {
-  left: 365px;
+  left: 330px;
   width: 120px;
   height: 160px;
   transform: translateY(-50%) scale(1);

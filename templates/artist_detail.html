@@ -1,10 +1,140 @@
 {{ define "artist_detail" -}}
   {{ template "layout" . }}
 {{- end }}
+
+{{ define "head_extra" -}}
+<link rel="stylesheet" href="/static/css/artist_detail.css">
+<script type="module" src="/static/js/artist_detail/bootstrap.js"></script>
+{{- end }}
+
 {{ define "content" -}}
-  <h1>{{ .Title }}</h1>
-  <p>Artist ID: <strong>{{ index .Data "id" }}</strong></p>
-  <p>Client may call <code>/api/v1/artists/{{ index .Data "id" }}</code> and
-     <code>/api/v1/artists/{{ index .Data "id" }}/insights</code>.</p>
-  <button id="compute-insights" data-endpoint="/api/v1/artists/{{ index .Data "id" }}/insights">Compute insights</button>
+<div class="page">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner container">
+      <a href="/artists" class="back-link">← Back to Artists</a>
+
+      <div class="hero-grid">
+        <div class="hero-media">
+          <div class="hero-ring">
+            <img id="heroImage" alt="" />
+          </div>
+        </div>
+
+        <div class="hero-meta">
+          <h1 id="artistName" class="artist-name">Loading…</h1>
+          <p id="artistTeaser" class="teaser" hidden></p>
+
+          <div class="chips">
+            <span class="chip" id="chipSince" hidden></span>
+            <span class="chip" id="chipMembers" hidden></span>
+            <span class="chip" id="chipFirstAlbum" hidden></span>
+          </div>
+
+          <div class="hero-ctas">
+            <a id="ctaDates" href="#" class="btn">See Dates</a>
+            <a id="ctaLocations" href="#" class="btn btn-ghost">See Locations</a>
+            <a id="ctaInsights" href="#insights" class="btn btn-ghost">Insights</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- sticky subnav -->
+    <nav class="subnav" id="subnav" aria-label="Section navigation">
+      <div class="container subnav-inner">
+        <a href="#overview" class="subnav-link" data-spy>Overview</a>
+        <a href="#touring" class="subnav-link" data-spy>Touring</a>
+        <a href="#discog" class="subnav-link" data-spy>Discog & Hits</a>
+        <a href="#members" class="subnav-link" data-spy>Members</a>
+        <a href="#insights" class="subnav-link" data-spy>Insights</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <section id="overview" class="section container">
+      <h2 class="section-title">Overview</h2>
+      <div class="overview-grid">
+        <div class="card">
+          <div class="card-title">Fast facts</div>
+          <div class="facts">
+            <div class="fact"><span>Formed</span><strong id="factSince">—</strong></div>
+            <div class="fact"><span>First album</span><strong id="factAlbum">—</strong></div>
+            <div class="fact"><span>Members</span><strong id="factMembers">—</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Recent highlights</div>
+          <ul class="hl-list" id="highlightsList">
+            <li class="skeleton sk-line"></li>
+            <li class="skeleton sk-line"></li>
+            <li class="skeleton sk-line"></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="touring" class="section section-contrast">
+      <div class="container">
+        <h2 class="section-title">Touring footprint</h2>
+
+        <div class="timeline">
+          <div class="timeline-head">
+            <span>Activity by year</span>
+          </div>
+          <div id="yearBars" class="year-bars">
+            <div class="skeleton sk-bar"></div>
+          </div>
+        </div>
+
+        <div class="cities">
+          <div class="card">
+            <div class="card-title">Top cities</div>
+            <div id="citiesList" class="cities-list">
+              <div class="skeleton sk-line"></div>
+              <div class="skeleton sk-line"></div>
+              <div class="skeleton sk-line"></div>
+            </div>
+            <div class="card-actions">
+              <button id="btnAllConcerts" class="btn-ghost">View all concerts</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="discog" class="section container">
+      <h2 class="section-title">Discography & hits</h2>
+      <div class="card">
+        <div id="genresRow" class="genres-row" hidden></div>
+        <div id="songsRow" class="songs-row" hidden></div>
+        <p id="teaserText" class="teaser-text" hidden></p>
+      </div>
+    </section>
+
+    <section id="members" class="section container">
+      <h2 class="section-title">Members</h2>
+      <div id="membersChips" class="members-chips"></div>
+      <div class="card-actions">
+        <button id="btnAllMembers" class="btn-ghost">View all members</button>
+      </div>
+    </section>
+
+    <section id="insights" class="section section-contrast">
+      <div class="container">
+        <h2 class="section-title">Insights</h2>
+        <div id="insightsWrap" class="insights-grid">
+          <button id="btnComputeInsights" class="btn">Compute insights</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div id="modalRoot"></div>
 {{- end }}
