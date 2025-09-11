@@ -19,6 +19,12 @@ body {
     margin: 0 auto;
 }
 
+.back-link{
+  display:inline-flex; align-items:center; gap:6px;
+  color:#fff; text-decoration:none; opacity:.9; margin-bottom:6px;
+}
+.back-link:hover{opacity:1; text-decoration:underline;}
+
 .header {
     text-align: center;
     color: white;
