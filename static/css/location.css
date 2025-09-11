@@ -25,6 +25,13 @@
       width: 100vw;
     }
 
+    .back-link{
+      display:inline-flex; align-items:center; gap:6px;
+      color:#fff; text-decoration:none; opacity:.9; margin-bottom:6px;
+    }
+    
+    .back-link:hover{opacity:1; text-decoration:underline;}
+
     /* Sidebar */
     .artists-sidebar {
       border-left: 1px solid rgba(255, 255, 255, 0.2);
