@@ -171,6 +171,17 @@
       }
     };
 
+    // Pretty print YYYY-MM-DD to "Friday, March 29, 2019"
+    const fmtDate = (iso) => {
+      if (!iso || typeof iso !== 'string') return iso || '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso; // keep as-is if odd
+      return d.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    };
+
+
     const highlightSelected = (id) => {
       $$(".artist-row").forEach(el => el.classList.toggle("selected", el.dataset.id === String(id)));
     };

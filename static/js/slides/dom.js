@@ -44,8 +44,8 @@ export function createSlides(items) {
 
                 <div class="actions">
                     <button class="btn" type="button" onclick="location.href='/artist/${a.id}'">View artist</button>
-                    <button class="btn ghost" type="button" onclick="location.href='/dates?artist_id=${a.id}'">See dates</button>
-                    <button class="btn ghost" type="button" onclick="location.href='/locations?artist_id=${a.id}'">See locations</button>
+                    <button class="btn ghost" type="button" onclick="location.href='/dates?artist=${a.id}'">See dates</button>
+                    <button class="btn ghost" type="button" onclick="location.href='/locations?artist=${a.id}'">See locations</button>
                 </div>
             </div>
         `;
