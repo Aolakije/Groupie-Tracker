@@ -1,18 +1,18 @@
 package server
 
 import (
-	"log"
+	// "log"
 	"net/http"
-	"time"
+	// "time"
 )
 
 func Logging(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		start := time.Now()
+		// start := time.Now()
 		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 		next.ServeHTTP(rec, r)
-		dur := time.Since(start)
-		log.Printf("%s %s -> %d (%dB) %s", r.Method, r.URL.Path, rec.status, rec.written, dur)
+		// dur := time.Since(start)
+		// Printf("%s %s -> %d (%dB) %s", r.Method, r.URL.Path, rec.status, rec.written, dur)
 	})
 }
 
