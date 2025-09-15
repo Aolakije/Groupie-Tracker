@@ -18,7 +18,8 @@ import (
 	"groupie-tracker/internal/render"
 )
 
-// Fake transport that serves the specific upstream endpoint used by APILocationsByID.
+// ---- Shared test transport helpers -----------------------------------------
+
 type fakeRT func(*http.Request) (*http.Response, error)
 
 func (f fakeRT) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
@@ -36,7 +37,6 @@ func jsonResp(status int, v any) *http.Response {
 	}
 }
 
-// Helper to build a router with injected client/cache.
 func newRouterWith(t *testing.T, client *http.Client, cache *platform.Cache) *http.ServeMux {
 	t.Helper()
 	tplDir := filepath.Join("..", "..", "templates")
@@ -54,12 +54,16 @@ func newRouterWith(t *testing.T, client *http.Client, cache *platform.Cache) *ht
 	return NewRouter(deps)
 }
 
+// ---- Tests ------------------------------------------------------------------
+
 func TestAPILocationsByID_Upstream200_OK(t *testing.T) {
-	// Fake upstream for /api/locations/12
+	// Fake both Groupie + Nominatim.
 	client := &http.Client{
 		Timeout: 2 * time.Second,
 		Transport: fakeRT(func(r *http.Request) (*http.Response, error) {
-			if r.URL.Host == "groupietrackers.herokuapp.com" && r.URL.Path == "/api/locations/12" {
+			switch {
+			// Groupie locations endpoint
+			case r.URL.Host == "groupietrackers.herokuapp.com" && r.URL.Path == "/api/locations/12":
 				type upstream struct {
 					ID        int      `json:"id"`
 					Locations []string `json:"locations"`
@@ -70,17 +74,22 @@ func TestAPILocationsByID_Upstream200_OK(t *testing.T) {
 					Locations: []string{"los_angeles-usa", "paris-france"},
 					Dates:     "ignored",
 				}), nil
+
+			// Nominatim geocoding endpoint — return an empty array so lat/lng are omitted (handler tolerates this)
+			case r.URL.Host == "nominatim.openstreetmap.org" && r.URL.Path == "/search":
+				return jsonResp(http.StatusOK, []map[string]string{}), nil
 			}
+
 			t.Fatalf("unexpected upstream call: %s %s", r.Method, r.URL)
 			return nil, nil
 		}),
 	}
 
-	// Seed cache with artists so the handler can resolve the name without hitting network.
+	// Seed cache with artists so handler can resolve the name without network.
 	cache := platform.NewCache(true)
 	ctx := context.Background()
-	_, _ = cache.GetOrLoad(ctx, "artists:list", time.Hour, func(ctx context.Context) (any, error) {
-		return []domain.Artist{{ID: 12, Name: "Test Artist", Image: ""}}, nil
+	_, _ = cache.GetOrLoad(ctx, "artists:list", time.Hour, func(context.Context) (any, error) {
+		return []domain.Artist{{ID: 12, Name: "Test Artist"}}, nil
 	})
 
 	mux := newRouterWith(t, client, cache)
@@ -111,25 +120,27 @@ func TestAPILocationsByID_Upstream200_OK(t *testing.T) {
 	if payload.ID != 12 {
 		t.Errorf("id=%d; want 12", payload.ID)
 	}
-	// We don't assert actual geocodes; just ensure points exist and carry slugs/labels.
 	if len(payload.Points) != 2 || payload.Points[0].Slug == "" || payload.Points[0].City == "" {
 		t.Errorf("unexpected points: %#v", payload.Points)
 	}
 }
 
 func TestAPILocationsByID_Upstream404_BadGateway(t *testing.T) {
-	// Your handler maps any non-200 from upstream to 502 (Bad Gateway).
 	client := &http.Client{
 		Timeout: 2 * time.Second,
 		Transport: fakeRT(func(r *http.Request) (*http.Response, error) {
-			if r.URL.Host == "groupietrackers.herokuapp.com" && r.URL.Path == "/api/locations/9999" {
-				return jsonResp(http.StatusNotFound, map[string]string{"error": "nope"}), nil
+			switch {
+			case r.URL.Host == "groupietrackers.herokuapp.com" && r.URL.Path == "/api/locations/9999":
+				return jsonResp(http.StatusNotFound, map[string]string{"error": "not found"}), nil
+			case r.URL.Host == "nominatim.openstreetmap.org" && r.URL.Path == "/search":
+				// Should not be called in this scenario, but be tolerant.
+				return jsonResp(http.StatusOK, []map[string]string{}), nil
 			}
 			t.Fatalf("unexpected upstream call: %s %s", r.Method, r.URL)
 			return nil, nil
 		}),
 	}
-	cache := platform.NewCache(true) // empty is fine; name is optional in handler
+	cache := platform.NewCache(true)
 
 	mux := newRouterWith(t, client, cache)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/locations/9999", nil)
