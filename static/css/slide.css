@@ -38,8 +38,148 @@ body{
     padding-top: 3vh;
 }
 
-/* loading/error */
-.loading, .error {
+/* Enhanced Loader Animation - From Uiverse.io by dexter-st */ 
+.loader-wrapper {
+  position: fixed;
+  top: 50%;
+  left:55%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  width: auto;
+  margin: 2rem;
+  font-family: "Poppins", sans-serif;
+  font-size: 2em;
+  font-weight: 600;
+  user-select: none;
+  color: #fff;
+  scale: 2;
+}
+
+.loader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  z-index: 1;
+  background-color: transparent;
+  mask: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 6px,
+    black 7px,
+    black 8px
+  );
+}
+
+.loader::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(circle at 50% 50%, #ff0 0%, transparent 50%),
+    radial-gradient(circle at 45% 45%, #f00 0%, transparent 45%),
+    radial-gradient(circle at 55% 55%, #0ff 0%, transparent 45%),
+    radial-gradient(circle at 45% 55%, #0f0 0%, transparent 45%),
+    radial-gradient(circle at 55% 45%, #00f 0%, transparent 45%);
+  mask: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    transparent 10%,
+    black 25%
+  );
+  animation:
+    transform-animation 2s infinite alternate,
+    opacity-animation 4s infinite;
+  animation-timing-function: cubic-bezier(0.6, 0.8, 0.5, 1);
+}
+
+@keyframes transform-animation {
+  0% {
+    transform: translate(-55%);
+  }
+  100% {
+    transform: translate(55%);
+  }
+}
+
+@keyframes opacity-animation {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0;
+  }
+}
+
+.loader-letter {
+  display: inline-block;
+  opacity: 0;
+  animation: loader-letter-anim 4s infinite linear;
+  z-index: 2;
+}
+
+.loader-letter:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.loader-letter:nth-child(2) {
+  animation-delay: 0.205s;
+}
+.loader-letter:nth-child(3) {
+  animation-delay: 0.31s;
+}
+.loader-letter:nth-child(4) {
+  animation-delay: 0.415s;
+}
+.loader-letter:nth-child(5) {
+  animation-delay: 0.521s;
+}
+.loader-letter:nth-child(6) {
+  animation-delay: 0.626s;
+}
+.loader-letter:nth-child(7) {
+  animation-delay: 0.731s;
+}
+.loader-letter:nth-child(8) {
+  animation-delay: 0.837s;
+}
+.loader-letter:nth-child(9) {
+  animation-delay: 0.942s;
+}
+.loader-letter:nth-child(10) {
+  animation-delay: 1.047s;
+}
+
+@keyframes loader-letter-anim {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+    text-shadow: 0 0 4px #fff;
+    transform: scale(1.1) translateY(-2px);
+  }
+  20% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* error */
+.error {
     position: fixed;
     top: 50%;
     left: 50%;
@@ -47,18 +187,13 @@ body{
     font-size: 1.5rem;
     z-index: 1000;
     text-align: center;
-    background: rgba(255, 255, 255, 0.1);
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.1);
     backdrop-filter: blur(15px);
     padding: 20px 40px;
     border-radius: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 107, 107, 0.3);
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
-}
-
-.error {
-    color: #ff6b6b;
-    background: rgba(255, 107, 107, 0.1);
-    border-color: rgba(255, 107, 107, 0.3);
 }
 
 /* KEEP: Working slideshow container from new CSS */
@@ -215,7 +350,7 @@ body{
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(0,0,0,.25);
+  background: linear-gradient(45deg, #000e1b);
   padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,.18);
@@ -263,12 +398,12 @@ body{
 
 .btn.ghost{
   border: 1px solid rgba(255,255,255,.35);
-  color: #fff;
-  background: transparent;
+  color: #d6ed17;
+  background: linear-gradient(45deg, #000e1b);
 }
 
 .btn.ghost:hover{
-  background: #fff;
+  background: linear-gradient(45deg, #d6ed17);
   color: #000;
 }
 
@@ -616,7 +751,9 @@ body{
   .preview-slide,
   .slides,
   .content,
-  .preview-arrow {
+  .preview-arrow,
+  .loader-letter,
+  .loader {
     transition: none !important;
     animation: none !important;
   }
