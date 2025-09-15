@@ -5,10 +5,21 @@
 {{ define "head_extra" -}}
 <link rel="stylesheet" href="/static/css/slide.css?v=3">
 {{- end }}
-
 {{ define "content" -}}
 <div class="container">
-    <div class="loading" id="loading" role="status" aria-live="polite">Loading…</div>
+    <div class="loader-wrapper" id="loading" role="status" aria-live="polite">
+        <span class="loader-letter">L</span>
+        <span class="loader-letter">O</span>
+        <span class="loader-letter">A</span>
+        <span class="loader-letter">D</span>
+        <span class="loader-letter">I</span>
+        <span class="loader-letter">N</span>
+        <span class="loader-letter">G</span>
+        <span class="loader-letter"></span>
+        <span class="loader-letter"></span>
+        <span class="loader-letter"></span>
+        <div class="loader"></div>
+    </div>
     <div class="error" id="error" style="display:none;" role="alert"></div>
 
     <div class="slideshow-container" id="slideshowContainer" style="display:none;">
