@@ -2,7 +2,29 @@
   {{ template "layout" . }}
 {{- end }}
 
+{{ define "head_extra" }}
+<link rel="stylesheet" href="/static/css/500.css">
+{{- end }}
+
 {{ define "content" -}}
-  <h1>Something went wrong</h1>
-  <p>Please try again shortly.</p>
+<div class="error-404">
+  <!-- Decorative bubbles (no impact on a11y) -->
+  <div class="bubbles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <main class="card" role="main">
+    <p class="eyebrow">404</p>
+    <h1>Something went wrong</h1>
+    <p class="lead">
+      Please try again shortly.
+    </p>
+
+    <div class="actions">
+      <a class="btn back" href="javascript:void(0)" onclick="history.back()">← Back</a>
+      <a class="btn home" href="/">Go home</a>
+    </div>
+  </main>
+</div>
 {{- end }}

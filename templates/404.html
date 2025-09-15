@@ -2,7 +2,29 @@
   {{ template "layout" . }}
 {{- end }}
 
+{{ define "head_extra" -}}
+<link rel="stylesheet" href="/static/css/404.css">
+{{- end }}
+
 {{ define "content" -}}
-  <h1>Page not found</h1>
-  <p>The page you’re looking for doesn’t exist.</p>
+<div class="error-404">
+  <!-- Decorative bubbles (no impact on a11y) -->
+  <div class="bubbles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <main class="card" role="main">
+    <p class="eyebrow">404</p>
+    <h1>Page not found</h1>
+    <p class="lead">
+      The page you’re looking for doesn’t exist or may have moved.
+    </p>
+
+    <div class="actions">
+      <a class="btn back" href="javascript:void(0)" onclick="history.back()">← Back</a>
+      <a class="btn home" href="/">Go home</a>
+    </div>
+  </main>
+</div>
 {{- end }}

@@ -69,10 +69,15 @@ $nameInput.addEventListener('input', () => {
   state.filter_id = null; state.filter_query = $nameInput.value.trim();
   clearTimeout(nameDebounce);
   clearTimeout(reloadDebounce)
-  if (!state.filter_query) { $nameSuggest.hidden = true; loadPage({ reset: true }); return; }
+  if (!state.filter_query) {
+    $nameSuggest.hidden = true;
+    loadPage({ reset: true }); return;
+  }
+
   reloadDebounce = setTimeout(() => {
     loadPage({ reset: true });
   }, 250);
+  
   nameDebounce = setTimeout(async () => {
     try {
       const res = await api(`/api/v1/lookup/artist-names?query=${encodeURIComponent(state.filter_query)}&limit=20`);

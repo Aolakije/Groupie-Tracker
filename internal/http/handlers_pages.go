@@ -1,10 +1,14 @@
 package server
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
+	"groupie-tracker/internal/domain"
+	"groupie-tracker/internal/fetch"
 	"groupie-tracker/internal/render"
 )
 
@@ -84,6 +88,26 @@ func (h *handlers) LocationsPage(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+
+	// --- Guard the optional artist query ---
+	q := strings.TrimSpace(r.URL.Query().Get("artist"))
+	if q != "" {
+		id, err := strconv.Atoi(q)
+		if err != nil || id <= 0 {
+			h.render404(w, r)
+			return
+		}
+
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+
+		ok, _ := h.artistExists(ctx, id)
+		if !ok {
+			h.render404(w, r)
+			return
+		}
+	}
+
 	_ = h.d.Renderer.Render(w, "locations", render.PageData{Title: "Locations"})
 }
 
@@ -104,4 +128,19 @@ func (h *handlers) render404(w http.ResponseWriter, r *http.Request) {
 		Title: "Not Found",
 		Data:  map[string]any{"path": r.URL.Path},
 	})
+}
+
+func (h *handlers) artistExists(ctx context.Context, id int) (bool, error) {
+	artistsAny, err := h.d.Cache.GetOrLoad(ctx, "artists:list", h.d.CacheTTL, func(ctx context.Context) (any, error) {
+		return fetch.GetArtists(ctx, h.d.Client)
+	})
+	if err != nil || artistsAny == nil {
+		return false, err
+	}
+	for _, a := range artistsAny.([]domain.Artist) {
+		if a.ID == id {
+			return true, nil
+		}
+	}
+	return false, nil
 }

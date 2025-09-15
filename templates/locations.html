@@ -223,6 +223,15 @@
           signal: inflight.signal,
           headers: { "Accept": "application/json" },
         });
+        if (res.status === 404) {
+          statusEl.textContent = "Artist not found.";
+          const mapHost = document.querySelector(".map-container");
+          mapHost.classList.add("is-empty");
+          mapHost.insertAdjacentHTML("beforeend",
+            `<div class="empty-overlay">Artist not found</div>`);
+          return;
+        }
+        
         if (!res.ok) throw new Error(`Locations request failed: ${res.status}`);
         const payload = await res.json();
 
