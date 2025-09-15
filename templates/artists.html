@@ -13,8 +13,14 @@
     ← Back
   </a>
   <div class="header">
-    <h1>Artists</h1>
+  <h1>Artists</h1>
+
+  <div class="header-search">
+    <input id="nameInput" class="fctl-input" type="text"
+           placeholder="Search artists…" autocomplete="off" />
+    <div id="nameSuggest" class="suggest-box" hidden></div>
   </div>
+</div>
 
   <!-- FILTER BAR -->
   <div class="controls is-collapsed" id="filtersContainer">
@@ -23,11 +29,11 @@
     </div>
     <div class="filters-grid" id="filtersGrid">
       <!-- Artist name (type-ahead) -->
-      <div class="fctl">
+      <!-- <div class="fctl">
         <label class="fctl-label" for="nameInput">Artist</label>
         <input id="nameInput" class="fctl-input" type="text" placeholder="Search artists…" autocomplete="off">
         <div id="nameSuggest" class="suggest-box" hidden></div>
-      </div>
+      </div> -->
 
       <!-- Members (=) -->
       <div class="fctl">

@@ -81,10 +81,11 @@ $('yearSelect').addEventListener('change', () => {
 
 // name suggestions (debounced)
 const $nameInput = $('nameInput'), $nameSuggest = $('nameSuggest');
-let nameDebounce;
+let nameDebounce, reloadDebounce;
 $nameInput.addEventListener('input', () => {
   state.filter_id = null; state.filter_query = $nameInput.value.trim();
   clearTimeout(nameDebounce);
+  clearTimeout(reloadDebounce);
   if (!state.filter_query) {
     $nameSuggest.hidden = true; 
     const url = new URL(location.href);
@@ -93,6 +94,10 @@ $nameInput.addEventListener('input', () => {
     loadPage({ reset: true });
     return;
   }
+
+  reloadDebounce = setTimeout(() => {
+    loadPage({ reset: true });
+  }, 250);
 
   nameDebounce = setTimeout(async () => {
     try {
@@ -104,6 +109,14 @@ $nameInput.addEventListener('input', () => {
     } catch { $nameSuggest.hidden = true; }
   }, 300);
 });
+
+$nameSuggest.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    $nameSuggest.hidden = true;
+    loadPage({ reset: true });
+  }
+});
+
 $nameSuggest.addEventListener('click', (e) => {
   const it = e.target.closest('.suggest-item'); if (!it) return;
   state.filter_id = parseInt(it.getAttribute('data-id'), 10);

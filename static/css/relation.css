@@ -26,12 +26,18 @@ body {
 .back-link:hover{opacity:1; text-decoration:underline;}
 
 .header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
     text-align: center;
     color: white;
     margin-bottom: 30px;
 }
 
 .header h1 {
+    grid-column: 2;          /* middle column */
+    justify-self: center;    /* center the title in that column */
     font-family: 'Anurati', sans-serif;
     font-size: 2.5rem;
     margin-bottom: 10px;
@@ -492,4 +498,43 @@ body {
 
 .controls.is-collapsed #filtersGrid {
     display: none;
+}
+
+/* Header layout: title left, search right */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Top-right search width/positioning */
+.header-search {
+  grid-column: 3;          /* right column */
+  justify-self: end;
+  position: relative;
+  width: min(360px, 42vw);
+  max-width: 100%;
+}
+
+.header-search .fctl-input { width: 100%; }
+.header-search .suggest-box {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 10;
+}
+
+/* Stack nicely on small screens */
+@media (max-width: 700px) {
+  .header {
+    grid-template-columns: 1fr;
+  }
+  .header h1 {
+    grid-column: 1;
+    justify-self: center;
+    margin-bottom: 10px;
+  }
+  .header-search {
+    grid-column: 1;
+    justify-self: stretch;
+    width: 100%;
+  }
 }

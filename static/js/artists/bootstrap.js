@@ -1,4 +1,3 @@
-// static/js/artists/bootstrap.js
 import { state, dom, $ } from './state.js';
 import { api, prefetchFilters, fetchArtistsPage } from './api.js';
 import { appendTiles, updateResultsCount, updatePager, wireOverlayClicks, decadeToRange } from './ui.js';
@@ -65,11 +64,15 @@ $('yearSelect').addEventListener('change', () => {
 
 // name suggestions
 const $nameInput = $('nameInput'), $nameSuggest = $('nameSuggest');
-let nameDebounce;
+let nameDebounce, reloadDebounce;
 $nameInput.addEventListener('input', () => {
   state.filter_id = null; state.filter_query = $nameInput.value.trim();
   clearTimeout(nameDebounce);
+  clearTimeout(reloadDebounce)
   if (!state.filter_query) { $nameSuggest.hidden = true; loadPage({ reset: true }); return; }
+  reloadDebounce = setTimeout(() => {
+    loadPage({ reset: true });
+  }, 250);
   nameDebounce = setTimeout(async () => {
     try {
       const res = await api(`/api/v1/lookup/artist-names?query=${encodeURIComponent(state.filter_query)}&limit=20`);
@@ -80,6 +83,14 @@ $nameInput.addEventListener('input', () => {
     } catch { $nameSuggest.hidden = true; }
   }, 300);
 });
+
+$nameSuggest.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    $nameSuggest.hidden = true;
+    loadPage({ reset: true });
+  }
+});
+
 $nameSuggest.addEventListener('click', (e) => {
   const it = e.target.closest('.suggest-item'); if (!it) return;
   state.filter_id = parseInt(it.getAttribute('data-id'), 10);
