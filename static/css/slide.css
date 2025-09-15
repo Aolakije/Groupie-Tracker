@@ -592,7 +592,9 @@ body{
 }
 
 /* hide previews until JS marks ready */
-.slideshow-container:not(.is-ready) .preview-card { visibility: hidden; }
+.slideshow-container:not(.is-ready) .preview-card {
+  visibility: hidden;
+}
 
 /* grid nav below */
 .grid-container{
@@ -743,7 +745,9 @@ body{
 
 /* gentle depth on hover (desktop only) */
 @media (hover:hover){
-  .preview-slide:hover{ transform: translateY(-50%) scale(1.04); }
+  .preview-slide:hover{
+    transform: translateY(-50%) scale(1.04);
+  }
 }
 
 /* be kind to users who prefer less motion */

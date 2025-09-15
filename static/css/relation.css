@@ -20,10 +20,19 @@ body {
 }
 
 .back-link{
-  display:inline-flex; align-items:center; gap:6px;
-  color:#fff; text-decoration:none; opacity:.9; margin-bottom:6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  text-decoration: none;
+  opacity: 0.9;
+  margin-bottom: 6px;
 }
-.back-link:hover{opacity:1; text-decoration:underline;}
+
+.back-link:hover{
+    opacity: 1;
+    text-decoration: underline;
+}
 
 .header {
     display: grid;
@@ -318,7 +327,8 @@ body {
 
 .modal {
     position: absolute;
-    left: 50%; top: 50%;
+    left: 50%;
+    top: 50%;
     transform: translate(-50%, -50%);
     width: min(900px, 92vw);
     max-height: 85vh;
@@ -328,12 +338,16 @@ body {
     border-radius: 16px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.4);
     color: white;
-    display: flex; flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
 
 .modal-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
 }
 
 .modal-title {
@@ -519,7 +533,11 @@ body {
 
 .header-search .fctl-input { width: 100%; }
 .header-search .suggest-box {
-  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 10;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
 }
 
 /* Stack nicely on small screens */

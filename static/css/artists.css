@@ -321,8 +321,12 @@ body {
 }
 
 .modal-close {
-  appearance: none; border: none;
-  background: transparent; color: white; font-size: 1.2rem; cursor: pointer;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
 }
 
 .modal-body {
@@ -342,7 +346,8 @@ body {
 
 .modal-list {
   display: grid;
-  grid-template-columns: 1fr; gap: 12px;
+  grid-template-columns: 1fr;
+  gap: 12px;
 }
 
 .modal-city {
@@ -441,25 +446,37 @@ body {
 }
 
 @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
 }
 
 /* Responsive breakpoints to keep it tidy on smaller screens */
 @media (max-width: 1400px) {
-  .artist-tiles-grid { grid-template-columns: repeat(4, 1fr); }
+  .artist-tiles-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 @media (max-width: 1100px) {
-  .artist-tiles-grid { grid-template-columns: repeat(3, 1fr); }
+  .artist-tiles-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 @media (max-width: 800px) {
-  .artist-tiles-grid { grid-template-columns: repeat(2, 1fr); }
+  .artist-tiles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 520px) {
-  .artist-tiles-grid { grid-template-columns: 1fr; }
+  .artist-tiles-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Header layout: title left, search right */
@@ -481,7 +498,11 @@ body {
 
 .header-search .fctl-input { width: 100%; }
 .header-search .suggest-box {
-  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 10;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
 }
 
 /* Stack nicely on small screens */

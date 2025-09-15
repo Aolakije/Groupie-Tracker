@@ -1,4 +1,3 @@
-/* Base — reuse your gradient + container rhythm */
 * {
     box-sizing:border-box
 }
@@ -25,7 +24,7 @@ body {
     padding: 0 16px
 }
 
-/* Links / buttons / chips (matches your list page) */
+/* Links / buttons / chips (matches list page) */
 a {
     color: #cfe9ff
 }

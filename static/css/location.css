@@ -233,10 +233,17 @@ html, body {
 }
 
 .empty-overlay{
-  position:absolute; inset:0;
-  display:grid; place-items:center;
+  position: absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
   background: rgba(16,24,32,.55);
-  color:#fff; font-weight:600;
+  color:#fff;
+  font-weight:600;
   backdrop-filter: blur(2px);
 }
-.map-container.is-empty #map{ filter: grayscale(1) blur(1px); opacity:.35; }
+
+.map-container.is-empty #map{
+  filter: grayscale(1) blur(1px);
+  opacity:.35;
+}
