@@ -221,7 +221,7 @@ html, body {
 
 /* the vertical line on the left */
 .artists-sidebar { 
-  border-left: none; 
+  border-left: none;
 }
 
 /* Leaflet controls sometimes draw borders/shadows */
